@@ -1,0 +1,9 @@
+# A stream without PROGRAMME: the length of the last sound of the first unit, then the length of the third unit and a byte of its first sound. No motion can be lost.
+valid 0
+length 750
+lost 1 0 200
+lost 2 400 600
+samples 0 a40684b77fda9726
+samples 1 0045fb009ab772cf
+samples 2 3ad9326a9a2b468e
+samples 3 766181da1ddc5853

@@ -1,0 +1,10 @@
+# A DIGEST in each unit of a file without PROGRAMME.
+unit 0 0 200
+unit 1 200 200
+unit 2 400 100
+samples 0 0 4f85b8236e91e75e
+samples 1 0 cdab594b976f7886
+samples 2 0 695ad1ff6148ab7b
+samples 0 1 b2644452466937b4
+samples 1 1 1598f83bc35fccc3
+samples 2 1 77401eae3770112b

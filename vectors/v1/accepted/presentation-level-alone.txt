@@ -1,0 +1,655 @@
+# HEAD claims no level, for 129 elements. The first presentation plays two of them, needs the 16 of their coding groups, and claims level 1; the second one needs 24, and claims level 2.
+unit 0 0 300
+samples 0 0 74b4429a2fdd70e5
+samples 0 1 74b4429a2fdd70e5
+samples 0 2 74b4429a2fdd70e5
+samples 0 3 74b4429a2fdd70e5
+samples 0 4 74b4429a2fdd70e5
+samples 0 5 74b4429a2fdd70e5
+samples 0 6 74b4429a2fdd70e5
+samples 0 7 74b4429a2fdd70e5
+samples 0 8 74b4429a2fdd70e5
+samples 0 9 74b4429a2fdd70e5
+samples 0 10 74b4429a2fdd70e5
+samples 0 11 74b4429a2fdd70e5
+samples 0 12 74b4429a2fdd70e5
+samples 0 13 74b4429a2fdd70e5
+samples 0 14 74b4429a2fdd70e5
+samples 0 15 74b4429a2fdd70e5
+samples 0 16 74b4429a2fdd70e5
+samples 0 17 74b4429a2fdd70e5
+samples 0 18 74b4429a2fdd70e5
+samples 0 19 74b4429a2fdd70e5
+samples 0 20 74b4429a2fdd70e5
+samples 0 21 74b4429a2fdd70e5
+samples 0 22 74b4429a2fdd70e5
+samples 0 23 74b4429a2fdd70e5
+samples 0 24 74b4429a2fdd70e5
+samples 0 25 74b4429a2fdd70e5
+samples 0 26 74b4429a2fdd70e5
+samples 0 27 74b4429a2fdd70e5
+samples 0 28 74b4429a2fdd70e5
+samples 0 29 74b4429a2fdd70e5
+samples 0 30 74b4429a2fdd70e5
+samples 0 31 74b4429a2fdd70e5
+samples 0 32 74b4429a2fdd70e5
+samples 0 33 74b4429a2fdd70e5
+samples 0 34 74b4429a2fdd70e5
+samples 0 35 74b4429a2fdd70e5
+samples 0 36 74b4429a2fdd70e5
+samples 0 37 74b4429a2fdd70e5
+samples 0 38 74b4429a2fdd70e5
+samples 0 39 74b4429a2fdd70e5
+samples 0 40 74b4429a2fdd70e5
+samples 0 41 74b4429a2fdd70e5
+samples 0 42 74b4429a2fdd70e5
+samples 0 43 74b4429a2fdd70e5
+samples 0 44 74b4429a2fdd70e5
+samples 0 45 74b4429a2fdd70e5
+samples 0 46 74b4429a2fdd70e5
+samples 0 47 74b4429a2fdd70e5
+samples 0 48 74b4429a2fdd70e5
+samples 0 49 74b4429a2fdd70e5
+samples 0 50 74b4429a2fdd70e5
+samples 0 51 74b4429a2fdd70e5
+samples 0 52 74b4429a2fdd70e5
+samples 0 53 74b4429a2fdd70e5
+samples 0 54 74b4429a2fdd70e5
+samples 0 55 74b4429a2fdd70e5
+samples 0 56 74b4429a2fdd70e5
+samples 0 57 74b4429a2fdd70e5
+samples 0 58 74b4429a2fdd70e5
+samples 0 59 74b4429a2fdd70e5
+samples 0 60 74b4429a2fdd70e5
+samples 0 61 74b4429a2fdd70e5
+samples 0 62 74b4429a2fdd70e5
+samples 0 63 74b4429a2fdd70e5
+samples 0 64 74b4429a2fdd70e5
+samples 0 65 74b4429a2fdd70e5
+samples 0 66 74b4429a2fdd70e5
+samples 0 67 74b4429a2fdd70e5
+samples 0 68 74b4429a2fdd70e5
+samples 0 69 74b4429a2fdd70e5
+samples 0 70 74b4429a2fdd70e5
+samples 0 71 74b4429a2fdd70e5
+samples 0 72 74b4429a2fdd70e5
+samples 0 73 74b4429a2fdd70e5
+samples 0 74 74b4429a2fdd70e5
+samples 0 75 74b4429a2fdd70e5
+samples 0 76 74b4429a2fdd70e5
+samples 0 77 74b4429a2fdd70e5
+samples 0 78 74b4429a2fdd70e5
+samples 0 79 74b4429a2fdd70e5
+samples 0 80 74b4429a2fdd70e5
+samples 0 81 74b4429a2fdd70e5
+samples 0 82 74b4429a2fdd70e5
+samples 0 83 74b4429a2fdd70e5
+samples 0 84 74b4429a2fdd70e5
+samples 0 85 74b4429a2fdd70e5
+samples 0 86 74b4429a2fdd70e5
+samples 0 87 74b4429a2fdd70e5
+samples 0 88 74b4429a2fdd70e5
+samples 0 89 74b4429a2fdd70e5
+samples 0 90 74b4429a2fdd70e5
+samples 0 91 74b4429a2fdd70e5
+samples 0 92 74b4429a2fdd70e5
+samples 0 93 74b4429a2fdd70e5
+samples 0 94 74b4429a2fdd70e5
+samples 0 95 74b4429a2fdd70e5
+samples 0 96 74b4429a2fdd70e5
+samples 0 97 74b4429a2fdd70e5
+samples 0 98 74b4429a2fdd70e5
+samples 0 99 74b4429a2fdd70e5
+samples 0 100 74b4429a2fdd70e5
+samples 0 101 74b4429a2fdd70e5
+samples 0 102 74b4429a2fdd70e5
+samples 0 103 74b4429a2fdd70e5
+samples 0 104 74b4429a2fdd70e5
+samples 0 105 74b4429a2fdd70e5
+samples 0 106 74b4429a2fdd70e5
+samples 0 107 74b4429a2fdd70e5
+samples 0 108 74b4429a2fdd70e5
+samples 0 109 74b4429a2fdd70e5
+samples 0 110 74b4429a2fdd70e5
+samples 0 111 74b4429a2fdd70e5
+samples 0 112 74b4429a2fdd70e5
+samples 0 113 74b4429a2fdd70e5
+samples 0 114 74b4429a2fdd70e5
+samples 0 115 74b4429a2fdd70e5
+samples 0 116 74b4429a2fdd70e5
+samples 0 117 74b4429a2fdd70e5
+samples 0 118 74b4429a2fdd70e5
+samples 0 119 74b4429a2fdd70e5
+samples 0 120 74b4429a2fdd70e5
+samples 0 121 74b4429a2fdd70e5
+samples 0 122 74b4429a2fdd70e5
+samples 0 123 74b4429a2fdd70e5
+samples 0 124 74b4429a2fdd70e5
+samples 0 125 74b4429a2fdd70e5
+samples 0 126 74b4429a2fdd70e5
+samples 0 127 74b4429a2fdd70e5
+samples 0 128 74b4429a2fdd70e5
+tool "opy-conformance"
+start 0
+frame_rate 0 0
+grid cartesian 31 31 15 31 1 32
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+element "" grid 0 object
+presentation "" "" 1 : 1 9 :
+presentation "" "" 2 : 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 :
+presentation "" "" 0 : 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 128 :
+origin "synthetic" 0 0 : 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 128
+base 0 hash 7e052dd8ed788b25
+base 0 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 0 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 1 hash 7e052dd8ed788b25
+base 1 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 1 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 2 hash 7e052dd8ed788b25
+base 2 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 2 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 3 hash 7e052dd8ed788b25
+base 3 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 3 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 4 hash 7e052dd8ed788b25
+base 4 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 4 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 5 hash 7e052dd8ed788b25
+base 5 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 5 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 6 hash 7e052dd8ed788b25
+base 6 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 6 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 7 hash 7e052dd8ed788b25
+base 7 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 7 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 8 hash 7e052dd8ed788b25
+base 8 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 8 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 9 hash 7e052dd8ed788b25
+base 9 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 9 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 10 hash 7e052dd8ed788b25
+base 10 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 10 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 11 hash 7e052dd8ed788b25
+base 11 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 11 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 12 hash 7e052dd8ed788b25
+base 12 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 12 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 13 hash 7e052dd8ed788b25
+base 13 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 13 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 14 hash 7e052dd8ed788b25
+base 14 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 14 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 15 hash 7e052dd8ed788b25
+base 15 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 15 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 16 hash 7e052dd8ed788b25
+base 16 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 16 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 17 hash 7e052dd8ed788b25
+base 17 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 17 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 18 hash 7e052dd8ed788b25
+base 18 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 18 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 19 hash 7e052dd8ed788b25
+base 19 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 19 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 20 hash 7e052dd8ed788b25
+base 20 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 20 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 21 hash 7e052dd8ed788b25
+base 21 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 21 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 22 hash 7e052dd8ed788b25
+base 22 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 22 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 23 hash 7e052dd8ed788b25
+base 23 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 23 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 24 hash 7e052dd8ed788b25
+base 24 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 24 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 25 hash 7e052dd8ed788b25
+base 25 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 25 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 26 hash 7e052dd8ed788b25
+base 26 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 26 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 27 hash 7e052dd8ed788b25
+base 27 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 27 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 28 hash 7e052dd8ed788b25
+base 28 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 28 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 29 hash 7e052dd8ed788b25
+base 29 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 29 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 30 hash 7e052dd8ed788b25
+base 30 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 30 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 31 hash 7e052dd8ed788b25
+base 31 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 31 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 32 hash 7e052dd8ed788b25
+base 32 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 32 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 33 hash 7e052dd8ed788b25
+base 33 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 33 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 34 hash 7e052dd8ed788b25
+base 34 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 34 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 35 hash 7e052dd8ed788b25
+base 35 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 35 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 36 hash 7e052dd8ed788b25
+base 36 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 36 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 37 hash 7e052dd8ed788b25
+base 37 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 37 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 38 hash 7e052dd8ed788b25
+base 38 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 38 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 39 hash 7e052dd8ed788b25
+base 39 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 39 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 40 hash 7e052dd8ed788b25
+base 40 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 40 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 41 hash 7e052dd8ed788b25
+base 41 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 41 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 42 hash 7e052dd8ed788b25
+base 42 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 42 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 43 hash 7e052dd8ed788b25
+base 43 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 43 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 44 hash 7e052dd8ed788b25
+base 44 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 44 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 45 hash 7e052dd8ed788b25
+base 45 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 45 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 46 hash 7e052dd8ed788b25
+base 46 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 46 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 47 hash 7e052dd8ed788b25
+base 47 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 47 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 48 hash 7e052dd8ed788b25
+base 48 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 48 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 49 hash 7e052dd8ed788b25
+base 49 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 49 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 50 hash 7e052dd8ed788b25
+base 50 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 50 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 51 hash 7e052dd8ed788b25
+base 51 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 51 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 52 hash 7e052dd8ed788b25
+base 52 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 52 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 53 hash 7e052dd8ed788b25
+base 53 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 53 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 54 hash 7e052dd8ed788b25
+base 54 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 54 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 55 hash 7e052dd8ed788b25
+base 55 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 55 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 56 hash 7e052dd8ed788b25
+base 56 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 56 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 57 hash 7e052dd8ed788b25
+base 57 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 57 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 58 hash 7e052dd8ed788b25
+base 58 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 58 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 59 hash 7e052dd8ed788b25
+base 59 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 59 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 60 hash 7e052dd8ed788b25
+base 60 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 60 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 61 hash 7e052dd8ed788b25
+base 61 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 61 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 62 hash 7e052dd8ed788b25
+base 62 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 62 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 63 hash 7e052dd8ed788b25
+base 63 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 63 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 64 hash 7e052dd8ed788b25
+base 64 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 64 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 65 hash 7e052dd8ed788b25
+base 65 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 65 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 66 hash 7e052dd8ed788b25
+base 66 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 66 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 67 hash 7e052dd8ed788b25
+base 67 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 67 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 68 hash 7e052dd8ed788b25
+base 68 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 68 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 69 hash 7e052dd8ed788b25
+base 69 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 69 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 70 hash 7e052dd8ed788b25
+base 70 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 70 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 71 hash 7e052dd8ed788b25
+base 71 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 71 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 72 hash 7e052dd8ed788b25
+base 72 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 72 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 73 hash 7e052dd8ed788b25
+base 73 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 73 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 74 hash 7e052dd8ed788b25
+base 74 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 74 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 75 hash 7e052dd8ed788b25
+base 75 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 75 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 76 hash 7e052dd8ed788b25
+base 76 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 76 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 77 hash 7e052dd8ed788b25
+base 77 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 77 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 78 hash 7e052dd8ed788b25
+base 78 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 78 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 79 hash 7e052dd8ed788b25
+base 79 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 79 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 80 hash 7e052dd8ed788b25
+base 80 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 80 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 81 hash 7e052dd8ed788b25
+base 81 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 81 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 82 hash 7e052dd8ed788b25
+base 82 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 82 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 83 hash 7e052dd8ed788b25
+base 83 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 83 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 84 hash 7e052dd8ed788b25
+base 84 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 84 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 85 hash 7e052dd8ed788b25
+base 85 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 85 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 86 hash 7e052dd8ed788b25
+base 86 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 86 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 87 hash 7e052dd8ed788b25
+base 87 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 87 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 88 hash 7e052dd8ed788b25
+base 88 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 88 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 89 hash 7e052dd8ed788b25
+base 89 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 89 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 90 hash 7e052dd8ed788b25
+base 90 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 90 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 91 hash 7e052dd8ed788b25
+base 91 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 91 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 92 hash 7e052dd8ed788b25
+base 92 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 92 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 93 hash 7e052dd8ed788b25
+base 93 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 93 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 94 hash 7e052dd8ed788b25
+base 94 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 94 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 95 hash 7e052dd8ed788b25
+base 95 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 95 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 96 hash 7e052dd8ed788b25
+base 96 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 96 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 97 hash 7e052dd8ed788b25
+base 97 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 97 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 98 hash 7e052dd8ed788b25
+base 98 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 98 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 99 hash 7e052dd8ed788b25
+base 99 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 99 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 100 hash 7e052dd8ed788b25
+base 100 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 100 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 101 hash 7e052dd8ed788b25
+base 101 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 101 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 102 hash 7e052dd8ed788b25
+base 102 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 102 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 103 hash 7e052dd8ed788b25
+base 103 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 103 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 104 hash 7e052dd8ed788b25
+base 104 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 104 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 105 hash 7e052dd8ed788b25
+base 105 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 105 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 106 hash 7e052dd8ed788b25
+base 106 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 106 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 107 hash 7e052dd8ed788b25
+base 107 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 107 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 108 hash 7e052dd8ed788b25
+base 108 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 108 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 109 hash 7e052dd8ed788b25
+base 109 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 109 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 110 hash 7e052dd8ed788b25
+base 110 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 110 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 111 hash 7e052dd8ed788b25
+base 111 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 111 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 112 hash 7e052dd8ed788b25
+base 112 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 112 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 113 hash 7e052dd8ed788b25
+base 113 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 113 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 114 hash 7e052dd8ed788b25
+base 114 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 114 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 115 hash 7e052dd8ed788b25
+base 115 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 115 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 116 hash 7e052dd8ed788b25
+base 116 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 116 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 117 hash 7e052dd8ed788b25
+base 117 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 117 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 118 hash 7e052dd8ed788b25
+base 118 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 118 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 119 hash 7e052dd8ed788b25
+base 119 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 119 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 120 hash 7e052dd8ed788b25
+base 120 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 120 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 121 hash 7e052dd8ed788b25
+base 121 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 121 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 122 hash 7e052dd8ed788b25
+base 122 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 122 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 123 hash 7e052dd8ed788b25
+base 123 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 123 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 124 hash 7e052dd8ed788b25
+base 124 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 124 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 125 hash 7e052dd8ed788b25
+base 125 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 125 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 126 hash 7e052dd8ed788b25
+base 126 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 126 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 127 hash 7e052dd8ed788b25
+base 127 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 127 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 128 hash 7e052dd8ed788b25
+base 128 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 128 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0

@@ -1,0 +1,5 @@
+# Two adaptive filters.
+unit 0 0 2000
+unit 1 2000 600
+samples 0 0 6e661e6d333d17a9
+samples 1 0 aceb1bcce1bf262f

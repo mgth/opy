@@ -1,0 +1,47 @@
+# Every field of PROGRAMME, and bytes after the known fields of its structures.
+unit 0 0 2
+samples 0 0 a8c7f832281a39c5
+samples 0 1 a8c7f832281a39c5
+samples 0 2 a8c7f832281a39c5
+samples 0 3 a8c7f832281a39c5
+samples 0 4 a8c7f832281a39c5
+samples 0 5 a8c7f832281a39c5
+tool "opy-conformance"
+start -96000
+frame_rate 24000 1001
+grid cartesian 31 31 15 31 1 32
+grid polar 3600 3600 100 90 4 100
+element "Dialogue, centré" grid 0 channel 2 -3000 1500
+element "Objet 1" grid 1 object
+element "" grid 0 ambisonic 0 0 Sn3d
+element "" grid 0 ambisonic 2 4 N3d
+element "" grid 0 ambisonic 2 8 N3d
+element "" grid 1 ambisonic 100 10200 Sn3d
+group "" "" Unstated 0 0 :
+group "Voix" "fr-CA" Dialogue -24 12 : 5 0
+group "M&E" "zxx" MusicAndEffects -400 -4 : 1 2 3 4
+group "AD" "en" AudioDescription 4 8 : 1
+group "Notes" "en_US" Commentary 0 0 : 1
+presentation "Main" "fr" 2 : 0 1 2 3 4 5 : 0=-2700 1=-2650 2=1500 3=-100 0=1
+presentation "" "" 0 : :
+origin "first" 0 0 : 0 1 1 0
+origin "" 1 0 :
+origin "troisième" 1 0 : 5 2 1
+base 0 hash e602c81b02803f25
+base 0 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 0 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 1 hash 9cd2d355e94c34a5
+base 1 0 0 0 1073741824 0 1073741824 0 0 0 1 100 0 0 0 0 0 0 0 0
+base 1 1 0 0 1073741824 0 1073741824 0 0 0 1 100 0 0 0 0 0 0 0 0
+base 2 hash e602c81b02803f25
+base 2 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 2 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 3 hash e602c81b02803f25
+base 3 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 3 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 4 hash e602c81b02803f25
+base 4 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 4 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 5 hash 9cd2d355e94c34a5
+base 5 0 0 0 1073741824 0 1073741824 0 0 0 1 100 0 0 0 0 0 0 0 0
+base 5 1 0 0 1073741824 0 1073741824 0 0 0 1 100 0 0 0 0 0 0 0 0

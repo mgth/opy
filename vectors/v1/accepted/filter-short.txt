@@ -1,0 +1,5 @@
+# One adaptive filter of one tap, at the highest rate.
+unit 0 0 2000
+unit 1 2000 600
+samples 0 0 37eab56eba681b82
+samples 1 0 62cb2187912b7e86

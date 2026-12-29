@@ -1,0 +1,70 @@
+name: decoder
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: decoder-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: decoder
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
+      # The Matroska tests need real programs.
+      - run: sudo apt-get update && sudo apt-get install --yes ffmpeg mkvtoolnix
+      - run: echo OPY_TEST_TOOLS=1 >> "$GITHUB_ENV"
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo clippy --all-targets --no-default-features -- -D warnings
+      # With and without prediction between elements (INT-2d). The debug
+      # builds check every arithmetic operation for overflow.
+      - run: cargo test
+      - run: cargo test --release
+      - run: cargo test --no-default-features --features cli
+      - run: cargo test --release --no-default-features --features cli
+
+  matroska:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: matroska
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+      - run: cargo test --release
+
+  oldest-compiler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      # `rust-version` in Cargo.toml.
+      - run: rustup toolchain install 1.81 --profile minimal
+      - run: cargo +1.81 test
+
+  no-std:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      # Cortex-M: `core` and `alloc` only, 32-bit addresses.
+      - run: rustup target add thumbv7em-none-eabihf
+      - run: cargo build --lib --release --target thumbv7em-none-eabihf --no-default-features
+      - run: cargo build --lib --release --target thumbv7em-none-eabihf --no-default-features --features cross-prediction

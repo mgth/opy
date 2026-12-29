@@ -1,0 +1,179 @@
+# Every label of the list, 255 included, and labels, flags, a role and kinds of measurement that are not listed.
+unit 0 0 2
+samples 0 0 a8c7f832281a39c5
+samples 0 1 a8c7f832281a39c5
+samples 0 2 a8c7f832281a39c5
+samples 0 3 a8c7f832281a39c5
+samples 0 4 a8c7f832281a39c5
+samples 0 5 a8c7f832281a39c5
+samples 0 6 a8c7f832281a39c5
+samples 0 7 a8c7f832281a39c5
+samples 0 8 a8c7f832281a39c5
+samples 0 9 a8c7f832281a39c5
+samples 0 10 a8c7f832281a39c5
+samples 0 11 a8c7f832281a39c5
+samples 0 12 a8c7f832281a39c5
+samples 0 13 a8c7f832281a39c5
+samples 0 14 a8c7f832281a39c5
+samples 0 15 a8c7f832281a39c5
+samples 0 16 a8c7f832281a39c5
+samples 0 17 a8c7f832281a39c5
+samples 0 18 a8c7f832281a39c5
+samples 0 19 a8c7f832281a39c5
+samples 0 20 a8c7f832281a39c5
+samples 0 21 a8c7f832281a39c5
+samples 0 22 a8c7f832281a39c5
+samples 0 23 a8c7f832281a39c5
+samples 0 24 a8c7f832281a39c5
+samples 0 25 a8c7f832281a39c5
+samples 0 26 a8c7f832281a39c5
+samples 0 27 a8c7f832281a39c5
+samples 0 28 a8c7f832281a39c5
+samples 0 29 a8c7f832281a39c5
+samples 0 30 a8c7f832281a39c5
+samples 0 31 a8c7f832281a39c5
+samples 0 32 a8c7f832281a39c5
+samples 0 33 a8c7f832281a39c5
+tool "opy-conformance"
+start 0
+frame_rate 0 0
+grid cartesian 31 31 15 31 1 32
+element "" grid 0 channel 0
+element "" grid 0 channel 1
+element "" grid 0 channel 2
+element "" grid 0 channel 3
+element "" grid 0 channel 4
+element "" grid 0 channel 5
+element "" grid 0 channel 6
+element "" grid 0 channel 7
+element "" grid 0 channel 8
+element "" grid 0 channel 9
+element "" grid 0 channel 10
+element "" grid 0 channel 11
+element "" grid 0 channel 12
+element "" grid 0 channel 13
+element "" grid 0 channel 14
+element "" grid 0 channel 15
+element "" grid 0 channel 16
+element "" grid 0 channel 17
+element "" grid 0 channel 18
+element "" grid 0 channel 19
+element "" grid 0 channel 20
+element "" grid 0 channel 21
+element "" grid 0 channel 22
+element "" grid 0 channel 23
+element "" grid 0 channel 255
+element "" grid 0 channel 25
+element "" grid 0 channel 26
+element "" grid 0 channel 27
+element "" grid 0 channel 28
+element "" grid 0 channel 29
+element "" grid 0 channel 255
+element "" grid 0 channel 255
+element "" grid 0 channel 255
+element "" grid 0 channel 255
+group "" "" Unstated 0 0 : 3
+presentation "" "" 0 : : 3=-5
+origin "x" 0 1 :
+base 0 hash e602c81b02803f25
+base 0 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 0 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 1 hash e602c81b02803f25
+base 1 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 1 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 2 hash e602c81b02803f25
+base 2 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 2 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 3 hash e602c81b02803f25
+base 3 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 3 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 4 hash e602c81b02803f25
+base 4 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 4 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 5 hash e602c81b02803f25
+base 5 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 5 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 6 hash e602c81b02803f25
+base 6 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 6 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 7 hash e602c81b02803f25
+base 7 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 7 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 8 hash e602c81b02803f25
+base 8 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 8 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 9 hash e602c81b02803f25
+base 9 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 9 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 10 hash e602c81b02803f25
+base 10 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 10 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 11 hash e602c81b02803f25
+base 11 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 11 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 12 hash e602c81b02803f25
+base 12 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 12 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 13 hash e602c81b02803f25
+base 13 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 13 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 14 hash e602c81b02803f25
+base 14 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 14 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 15 hash e602c81b02803f25
+base 15 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 15 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 16 hash e602c81b02803f25
+base 16 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 16 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 17 hash e602c81b02803f25
+base 17 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 17 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 18 hash e602c81b02803f25
+base 18 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 18 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 19 hash e602c81b02803f25
+base 19 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 19 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 20 hash e602c81b02803f25
+base 20 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 20 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 21 hash e602c81b02803f25
+base 21 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 21 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 22 hash e602c81b02803f25
+base 22 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 22 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 23 hash e602c81b02803f25
+base 23 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 23 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 24 hash e602c81b02803f25
+base 24 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 24 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 25 hash e602c81b02803f25
+base 25 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 25 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 26 hash e602c81b02803f25
+base 26 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 26 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 27 hash e602c81b02803f25
+base 27 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 27 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 28 hash e602c81b02803f25
+base 28 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 28 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 29 hash e602c81b02803f25
+base 29 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 29 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 30 hash e602c81b02803f25
+base 30 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 30 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 31 hash e602c81b02803f25
+base 31 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 31 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 32 hash e602c81b02803f25
+base 32 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 32 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 33 hash e602c81b02803f25
+base 33 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 33 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0

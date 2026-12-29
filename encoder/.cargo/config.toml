@@ -1,0 +1,7 @@
+# The adaptive filters multiply 32-bit integers into 64 bits. The instruction
+# for that (pmuldq) comes with SSE4.1, which every x86-64 processor since about
+# 2009 has but the default target leaves out. These are the features of
+# x86-64-v2; under that name, the compiler would also split every read of 256
+# bits in two, for the sake of the first processors with AVX.
+[target.'cfg(target_arch = "x86_64")']
+rustflags = ["-C", "target-feature=+cmpxchg16b,+popcnt,+sse3,+sse4.1,+sse4.2,+ssse3"]

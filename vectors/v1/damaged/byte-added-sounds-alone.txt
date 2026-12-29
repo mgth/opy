@@ -1,0 +1,7 @@
+# A stream without PROGRAMME: before the first unit, a byte that makes one type with its own. That is no trace of a PROGRAMME, and nothing is lost.
+valid 0
+length 750
+samples 0 a40684b77fda9726
+samples 1 1e35b6f7527dd9f5
+samples 2 4a35217e43ea66df
+samples 3 766181da1ddc5853

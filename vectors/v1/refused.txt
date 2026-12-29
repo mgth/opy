@@ -1,0 +1,234 @@
+# name	reads	units	rule	error	defect
+digest-wrong	digest	1	5.8-compare	WrongDigest { unit: 1, element: 1 }	the value of element 1 is that of other samples: its last one is 1 and not 0
+digest-short	digest	1	5.8-values	InvalidMetadata("DIGEST")	values for one element of two
+signature	samples	0	2.signature	NotThisFormat	`OPA1`
+signature-later	samples	0	2.signature	UnsupportedVersion(2)	`OPY2`
+draft	samples	0	2.signature	UnsupportedVersion(0)	a draft: `OPY0`, and 0 in HEAD
+integer-of-ten-bytes	samples	0	1.uv	IntegerTooLong	the type of HEAD
+cut-check	samples	1	1.fit	Truncated	the file ends inside the last `check`
+block-too-long	samples	1	1.fit	Truncated	a block of 2^63 - 1 bytes in a unit
+damaged-head	samples	0	1.check	Damaged(1)	-
+damaged-tools	samples	0	1.check	Damaged(1)	`tools`, reported as damage and not as a tool
+damaged-unit	samples	1	1.check	Damaged(3)	-
+damaged-skipped-block	samples	2	1.check	Damaged(8)	a block of unknown type
+damaged-audio	samples	1	1.check	Damaged(5)	inside a unit whose check is right
+damaged-programme	samples	0	1.check	Damaged(2)	-
+damaged-motion	samples	1	1.check	Damaged(4)	-
+damaged-curves	samples	1	1.check	Damaged(6)	-
+damaged-source	samples	1	1.check	Damaged(10)	-
+damaged-skipped-inside	samples	1	1.check	Damaged(8)	the same in a unit
+block-before-head	samples	0	2.place	MisplacedBlock(8)	of a type that is skipped after HEAD
+no-head	samples	0	2.place	MisplacedBlock(3)	UNIT first
+unknown-odd-before-units	samples	0	2.refuse-odd	UnknownBlock(7)	-
+unknown-odd-between-units	samples	1	2.refuse-odd	UnknownBlock(129)	-
+unknown-odd-in-unit	samples	1	2.refuse-odd	UnknownBlock(9)	-
+second-head	samples	0	2.place	MisplacedBlock(1)	-
+second-programme	samples	0	2.place	MisplacedBlock(2)	-
+programme-after-unit	samples	1	2.place	MisplacedBlock(2)	-
+motion-in-file	samples	0	2.place	MisplacedBlock(4)	-
+source-after-unit	samples	1	2.place	MisplacedBlock(10)	at file level
+audio-in-file	samples	0	2.place	MisplacedBlock(5)	-
+curves-in-file	samples	1	2.place	MisplacedBlock(6)	-
+head-in-unit	samples	1	2.place	MisplacedBlock(1)	-
+programme-in-unit	samples	1	2.place	MisplacedBlock(2)	-
+unit-in-unit	samples	1	2.place	MisplacedBlock(3)	-
+second-motion	samples	1	2.place	MisplacedBlock(4)	-
+second-curves	samples	1	2.place	MisplacedBlock(6)	-
+second-digest	samples	1	2.place	MisplacedBlock(14)	-
+digest-before-audio	samples	1	2.place	MisplacedBlock(14)	before the last AUDIO
+digest-in-file	samples	0	2.place	MisplacedBlock(14)	-
+curves-before-motion	samples	1	2.place	MisplacedBlock(6)	-
+motion-before-audio	samples	1	2.place	MisplacedBlock(4)	before the last AUDIO
+source-before-audio	samples	1	2.place	MisplacedBlock(10)	before the last AUDIO
+element-twice	samples	1	2.place	MisplacedBlock(5)	two AUDIO blocks of an element
+head-version-0	samples	0	3.version	UnsupportedVersion(0)	-
+head-version-2	samples	0	3.version	UnsupportedVersion(2)	-
+head-tools-2	samples	0	3.tools	InvalidHead("tools")	-
+head-tools-1099511627776	samples	0	3.tools	InvalidHead("tools")	-
+head-sample-rate-7999	samples	0	3.ranges	InvalidHead("sample_rate")	-
+head-sample-rate-192001	samples	0	3.ranges	InvalidHead("sample_rate")	-
+head-bit-depth-23	samples	0	3.ranges	InvalidHead("bit_depth")	-
+head-bit-depth-25	samples	0	3.ranges	InvalidHead("bit_depth")	-
+head-unit-size-0	samples	0	3.ranges	InvalidHead("unit_size")	-
+head-unit-size-960001	samples	0	3.ranges	InvalidHead("unit_size")	-
+head-block-size-63	samples	0	3.ranges	InvalidHead("block_size")	-
+head-block-size-65537	samples	0	3.ranges	InvalidHead("block_size")	-
+head-step-size-0	samples	0	3.ranges	InvalidHead("step_size")	-
+head-step-size-128	samples	0	3.ranges	InvalidHead("step_size")	-
+head-total-1099511627777	samples	0	3.ranges	InvalidHead("total")	-
+head-elements-0	samples	0	3.ranges	InvalidHead("elements")	-
+head-elements-256	samples	0	3.ranges	InvalidHead("elements")	-
+head-coding-group-2	samples	0	3.groups	InvalidHead("coding_group")	-
+head-stages-5	samples	0	3.ranges	InvalidHead("stages")	-
+head-taps-0	samples	0	3.ranges	InvalidHead("taps")	-
+head-taps-1025	samples	0	3.ranges	InvalidHead("taps")	-
+head-rate-0	samples	0	3.ranges	InvalidHead("rate")	-
+head-rate-65536	samples	0	3.ranges	InvalidHead("rate")	-
+head-level-4	samples	0	3.level	InvalidHead("level")	-
+no-unit	samples	0	3.total	Truncated	`total` is 0
+unit-above-largest	samples	1	3.largest-unit	UnitLargerThanStated(37)	one byte more than `largest_unit`
+head-cut	samples	0	1.fit	Truncated	HEAD ends before its last field
+head-tools-only	samples	0	3.tools-first	Truncated	HEAD ends after `tools`, whose bit 0 is set
+unit-of-another-stream	samples	1	3.unit-checks	Damaged(3)	the second unit comes from a stream with another `block_size`
+check-without-head	samples	1	3.unit-checks	Damaged(3)	`check` of the second unit is the crc32 of the block alone
+fields-check-without-head	samples	1	3.unit-checks	Damaged(3)	`fields_check` of the second unit is the crc16 of the fields alone, `check` is right
+block-check-without-unit	samples	1	2.block-checks	Damaged(5)	the blocks inside the second unit have the crc16 of a block outside, `fields_check` and `check` are right
+unit-repeated	samples	1	4.sequence	InvalidUnitIndex(0)	-
+index-from-1	samples	0	4.sequence	InvalidUnitIndex(1)	-
+index-skipped	samples	1	4.sequence	InvalidUnitIndex(2)	-
+start-from-1	samples	0	4.sequence	InvalidUnitStart(1)	the first unit
+hole	samples	1	4.sequence	InvalidUnitStart(301)	of one sample
+overlap	samples	1	4.sequence	InvalidUnitStart(299)	of one sample
+unit-after-end	samples	2	4.sequence	InvalidUnitCount(1)	-
+beyond-end	samples	1	4.sequence	InvalidUnitCount(201)	the last unit goes one sample beyond N
+file-ends-early	samples	1	4.sequence	Truncated	the last unit is missing
+last-unit-short	samples	2	4.sequence	Truncated	one sample less than N
+count-0	samples	1	4.lengths	InvalidUnitCount(0)	-
+hole-too-long	samples	1	11.count	InvalidUnitIndex(2)	one unit is missing before the second one, and U + 1 samples
+count-above-size	samples	1	4.lengths	InvalidUnitCount(301)	-
+step-phase	samples	1	4.fields	InvalidStepPhase(160)	-
+element-missing	samples	1	4.fields	MissingElement(0)	-
+audio-element	samples	1	5.element	InvalidElement(2)	-
+step-above-23	samples	0	5.3-steps	InvalidAudio(1)	24
+first-part-too-long	samples	0	5.1-parts	InvalidAudio(1)	-
+scale-below-0	samples	0	5.7-law	InvalidAudio(1)	-1
+scale-above-99	samples	0	5.7-law	InvalidAudio(1)	100
+escape-too-long	samples	0	5.7-escape	InvalidAudio(1)	27 bits
+sample-too-high	samples	0	5.7-range	InvalidAudio(1)	2^23
+sample-too-low	samples	0	5.7-range	InvalidAudio(1)	-2^23 - 1
+sample-far-too-high	samples	0	5.7-range	InvalidAudio(1)	2^64
+level-1-elements	samples	0	10.header	LevelExceeded(Elements)	-
+level-1-sample-rate	samples	0	10.header	LevelExceeded(SampleRate)	-
+level-1-unit-size	samples	0	10.header	LevelExceeded(UnitSize)	one second and one sample
+level-1-taps	samples	0	10.header	LevelExceeded(Taps)	1025 in two filters
+level-1-unit-bytes	samples	0	10.header	LevelExceeded(UnitBytes)	`largest_unit` is above the bound
+level-1-group	samples	0	10.group	LevelExceeded(GroupElements)	one element too many
+level-2-elements	samples	0	10.header	LevelExceeded(Elements)	-
+level-2-sample-rate	samples	0	10.header	LevelExceeded(SampleRate)	-
+level-2-unit-size	samples	0	10.header	LevelExceeded(UnitSize)	one second and one sample
+level-2-taps	samples	0	10.header	LevelExceeded(Taps)	1025 in two filters
+level-2-unit-bytes	samples	0	10.header	LevelExceeded(UnitBytes)	`largest_unit` is above the bound
+level-2-group	samples	0	10.group	LevelExceeded(GroupElements)	one element too many
+level-3-elements	samples	0	10.header	LevelExceeded(Elements)	-
+level-3-unit-samples	samples	0	10.header	LevelExceeded(UnitSamples)	65 elements, one second
+level-3-unit-size	samples	0	10.header	LevelExceeded(UnitSize)	one second and one sample
+level-3-taps	samples	0	10.header	LevelExceeded(Taps)	1025 in two filters
+level-3-unit-bytes	samples	0	10.header	LevelExceeded(UnitBytes)	`largest_unit` is above the bound
+level-3-group	samples	0	10.group	LevelExceeded(GroupElements)	one element too many
+level-1-units	samples	21	10.units	LevelExceeded(UnitsPerSecond)	one more UNIT begins one sample before the second has passed
+level-2-units	samples	21	10.units	LevelExceeded(UnitsPerSecond)	one more UNIT begins one sample before the second has passed
+level-3-units	samples	51	10.units	LevelExceeded(UnitsPerSecond)	one more UNIT begins one sample before the second has passed
+level-1-configuration	samples	0	10.configuration	LevelExceeded(ConfigurationBytes)	65537 bytes before the first unit
+level-1-events	motion	1	10.events	LevelExceeded(Events)	one too many
+level-1-curves	curves	1	10.curves	LevelExceeded(Curves)	one too many that begin
+level-1-first-curves	curves	0	10.curves	LevelExceeded(Curves)	in the first unit, the curve under way at its start counts too
+level-1-references	samples	0	10.references	LevelExceeded(References)	one too many in some blocks
+level-2-events	motion	1	10.events	LevelExceeded(Events)	one too many
+level-2-curves	curves	1	10.curves	LevelExceeded(Curves)	one too many that begin
+level-2-first-curves	curves	0	10.curves	LevelExceeded(Curves)	in the first unit, the curve under way at its start counts too
+level-2-references	samples	0	10.references	LevelExceeded(References)	one too many in some blocks
+level-3-events	motion	1	10.events	LevelExceeded(Events)	one too many
+level-3-curves	curves	1	10.curves	LevelExceeded(Curves)	one too many that begin
+level-3-first-curves	curves	0	10.curves	LevelExceeded(Curves)	in the first unit, the curve under way at its start counts too
+level-3-references	samples	0	10.references	LevelExceeded(References)	one too many in some blocks
+presentation-elements	presentation	0	10.presentations	LevelExceeded(Elements)	it plays 17
+presentation-needed-elements	presentation	0	10.presentations	LevelExceeded(Elements)	it plays 3, and needs the 24 of their coding groups
+presentation-group	presentation	0	10.presentations	LevelExceeded(GroupElements)	it plays one of the 9 elements of a coding group
+presentation-sample-rate	presentation	0	10.presentations	LevelExceeded(SampleRate)	-
+presentation-unit-bytes	presentation	0	10.presentations	LevelExceeded(UnitBytes)	`largest_unit` is above the bound
+presentation-configuration	presentation	0	10.presentations	LevelExceeded(ConfigurationBytes)	more than 65536 bytes before the first unit
+presentation-units	presentation	21	10.presentations	LevelExceeded(UnitsPerSecond)	one UNIT too many begins in one second
+presentation-events	presentation	1	10.presentations	LevelExceeded(Events)	one too many of an element that it plays
+presentation-curves	presentation	1	10.presentations	LevelExceeded(Curves)	one too many of an element that it plays
+presentation-references	presentation	0	10.presentations	LevelExceeded(References)	5 in some blocks
+level-1-hole	samples	1	11.count	InvalidUnitIndex(21)	20 units are missing from sample 100 on, and the next one begins 47999 samples later: 21 in less than one second
+level-1-cut	samples	20	11.count	Truncated	20 units of one sample and one sample missing: it would take a unit too many
+motion-without-programme	samples	1	6.required	MissingProgramme	-
+source-without-programme	samples	1	6.required	MissingProgramme	-
+source-in-file-without-programme	samples	0	6.required	MissingProgramme	-
+programme-cut	programme	0	1.fit	Truncated	no number of sources
+programme-text	programme	0	1.str	InvalidText	`tool` is not UTF-8
+programme-rate-numerator	programme	0	6.fields	InvalidMetadata("PROGRAMME")	half a frame rate
+programme-rate-denominator	programme	0	6.fields	InvalidMetadata("PROGRAMME")	half a frame rate
+programme-system	programme	0	6.1-system	InvalidMetadata("PROGRAMME")	-
+programme-denominator-x-0	programme	0	6.1-denominators	InvalidMetadata("PROGRAMME")	-
+programme-denominator-z-high	programme	0	6.1-denominators	InvalidMetadata("PROGRAMME")	-
+programme-denominator-size-0	programme	0	6.1-denominators	InvalidMetadata("PROGRAMME")	-
+programme-denominator-gain-high	programme	0	6.1-denominators	InvalidMetadata("PROGRAMME")	-
+programme-denominator-scalar-0	programme	0	6.1-denominators	InvalidMetadata("PROGRAMME")	-
+programme-kind	programme	0	6.2-kinds	InvalidMetadata("PROGRAMME")	-
+programme-grid	programme	0	6.2-grid	InvalidMetadata("PROGRAMME")	-
+programme-has-pose	programme	0	6.2-pose	InvalidMetadata("PROGRAMME")	-
+programme-component-low	programme	0	6.2-ambisonic	InvalidMetadata("PROGRAMME")	-
+programme-component-high	programme	0	6.2-ambisonic	InvalidMetadata("PROGRAMME")	-
+programme-order-huge	programme	0	6.2-ambisonic	InvalidMetadata("PROGRAMME")	-
+programme-norm	programme	0	6.2-ambisonic	InvalidMetadata("PROGRAMME")	-
+programme-structure-too-short	programme	0	1.fit	Truncated	a channel without `has_pose`
+programme-group-gains	programme	0	6.3-groups	InvalidMetadata("PROGRAMME")	-
+programme-group-element	programme	0	6.3-members	InvalidElement(2)	-
+programme-group-element-twice	programme	0	6.3-members	InvalidMetadata("PROGRAMME")	-
+programme-presentation-level	programme	0	6.3-level	InvalidMetadata("PROGRAMME")	-
+programme-presentation-element	programme	0	6.3-members	InvalidElement(2)	-
+programme-presentation-element-twice	programme	0	6.3-members	InvalidMetadata("PROGRAMME")	-
+programme-source-element	programme	0	6.4-members	InvalidElement(2)	-
+programme-source-channels	programme	0	1.fit	Truncated	-
+motion-element-twice	motion	1	7.records	InvalidMetadata("MOTION")	-
+motion-element	motion	1	7.records	InvalidElement(2)	-
+motion-record-missing	motion	1	1.fit	Truncated	one record of two
+motion-event-after-unit	motion	1	7.time	InvalidMetadata("MOTION")	at sample 200 of 200
+motion-event-far	motion	1	7.time	InvalidMetadata("MOTION")	a delay of 2^63 - 1
+motion-ramp	motion	1	7.1-longest	InvalidMetadata("MOTION")	2^28 + 1
+motion-ramp-of-nothing	motion	1	7.1-longest	InvalidMetadata("MOTION")	the same with an empty mask
+motion-active	motion	1	7.1-flags	InvalidMetadata("MOTION")	2
+motion-snap	motion	1	7.1-flags	InvalidMetadata("MOTION")	2
+motion-no-trim	motion	1	7.1-flags	InvalidMetadata("MOTION")	2
+motion-position-high	motion	1	6.1-bounds	InvalidMetadata("MOTION")	x = 2
+motion-position-low	motion	1	6.1-bounds	InvalidMetadata("MOTION")	z = -2
+motion-size	motion	1	6.1-bounds	InvalidMetadata("MOTION")	2
+motion-size-huge	motion	1	6.1-bounds	InvalidMetadata("MOTION")	-
+motion-gain-high	motion	1	6.1-bounds	InvalidMetadata("MOTION")	128 dB
+motion-gain-low	motion	1	6.1-bounds	InvalidMetadata("MOTION")	-128 dB
+motion-second-event-after-unit	motion	1	7.time	InvalidMetadata("MOTION")	150 + 50 samples
+motion-event-too-short	motion	1	1.fit	Truncated	a position without z
+motion-state-active	motion	1	7.1-flags	InvalidMetadata("MOTION")	2
+motion-state-snap	motion	1	7.1-flags	InvalidMetadata("MOTION")	2
+motion-state-no-trim	motion	1	7.1-flags	InvalidMetadata("MOTION")	2
+motion-state-target-position	motion	1	6.1-bounds	InvalidMetadata("MOTION")	y = 2
+motion-state-target-size	motion	1	6.1-bounds	InvalidMetadata("MOTION")	2
+motion-state-target-gain	motion	1	6.1-bounds	InvalidMetadata("MOTION")	128 dB
+motion-state-target-gain-low	motion	1	6.1-bounds	InvalidMetadata("MOTION")	-128 dB
+motion-ramping-not-stated	motion	1	7.2-ramping	InvalidMetadata("MOTION")	-
+motion-ramping-active	motion	1	7.2-ramping	InvalidMetadata("MOTION")	`active` does not ramp
+motion-ramping-no-trim	motion	1	7.2-ramping	InvalidMetadata("MOTION")	-
+motion-elapsed	motion	1	7.2-elapsed	InvalidMetadata("MOTION")	6 of 6
+motion-elapsed-of-nothing	motion	1	7.2-elapsed	InvalidMetadata("MOTION")	0 of 0
+motion-state-ramp	motion	1	7.2-elapsed	InvalidMetadata("MOTION")	2^28 + 1
+motion-state-fade	motion	1	7.2-ramping	InvalidMetadata("MOTION")	2^30 + 1
+motion-state-level	motion	1	7.3-bounds	InvalidMetadata("MOTION")	2^31
+motion-state-level-low	motion	1	7.3-bounds	InvalidMetadata("MOTION")	-2^31
+motion-state-position	motion	1	7.3-bounds	InvalidMetadata("MOTION")	-
+motion-state-size	motion	1	7.3-bounds	InvalidMetadata("MOTION")	-
+curves-overlap	curves	1	8.order	InvalidMetadata("CURVES")	by one sample
+curves-overlap-unknown	curves	1	8.order	InvalidMetadata("CURVES")	of an unknown property
+curves-time-order	curves	1	8.order	InvalidMetadata("CURVES")	-
+curves-property-order	curves	1	8.order	InvalidMetadata("CURVES")	-
+curves-element-order	curves	1	8.order	InvalidMetadata("CURVES")	-
+curves-overlap-unknown-path	curves	1	8.order	InvalidMetadata("CURVES")	of an unknown path
+curves-overlap-unknown-progress	curves	1	8.order	InvalidMetadata("CURVES")	of an unknown progress
+curves-duration-0	curves	1	8.duration	InvalidMetadata("CURVES")	-
+curves-far-before	curves	1	8.touching	InvalidMetadata("CURVES")	ends 2^61 - 9 samples before the unit
+curves-element	curves	1	8.fields	InvalidElement(2)	-
+curves-point-high	curves	1	7.3-bounds	InvalidMetadata("CURVES")	2^31
+curves-point-low	curves	1	7.3-bounds	InvalidMetadata("CURVES")	-2^31
+curves-too-short	curves	1	1.fit	Truncated	progress 15 without y2
+curves-missing	curves	1	1.fit	Truncated	one curve of two
+curves-duration	curves	1	8.duration	InvalidMetadata("CURVES")	2^28 + 1
+curves-after-unit	curves	0	8.touching	InvalidMetadata("CURVES")	begins at sample 300 of 300
+curves-before-unit	curves	1	8.touching	InvalidMetadata("CURVES")	ends before sample 0
+curves-before-unit-unknown	curves	1	8.touching	InvalidMetadata("CURVES")	of an unknown property
+source-delay	source	1	9.fields	InvalidMetadata("SOURCE")	sample 200 of 200
+source-tag	source	1	1.str	InvalidText	-
+source-empty	source	1	1.fit	Truncated	no delay
+source-index	source	1	9.source	InvalidMetadata("SOURCE")	source 1 of 1
+source-delay-in-file	source	0	9.place	InvalidMetadata("SOURCE")	1 at file level
+source-index-in-file	source	0	9.source	InvalidMetadata("SOURCE")	source 1 of 1

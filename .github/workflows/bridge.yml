@@ -1,0 +1,44 @@
+name: Bridge
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - bridge/**
+      - carrier/**
+      - decoder/**
+      - vectors/**
+      - .github/workflows/bridge.yml
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+defaults:
+  run:
+    working-directory: bridge
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # With prediction between elements, and with its code left out (INT-2d).
+        features: ["", "--no-default-features"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets ${{ matrix.features }} -- -D warnings
+      - run: cargo test --locked ${{ matrix.features }}
+      # What a host loads.
+      - run: cargo build --locked --release ${{ matrix.features }}

@@ -1,0 +1,5 @@
+# Four adaptive filters, from 2 to 1024 taps, one of which hardly learns.
+unit 0 0 2000
+unit 1 2000 600
+samples 0 0 1f6bdf88081b5f59
+samples 1 0 d262b02acff37b1f

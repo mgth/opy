@@ -1,0 +1,68 @@
+name: Fuzzing
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - fuzz/**
+      - decoder/**
+      - encoder/**
+      - matroska/**
+      - tables/**
+      - vectors/**
+      - .github/workflows/fuzz.yml
+  pull_request:
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fuzz-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: fuzz
+
+jobs:
+  # The same inputs each time.
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked --release
+
+  # The targets build and find nothing in a minute; the long runs are made by
+  # hand.
+  targets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: file, length: 20000 }
+          - { target: scene, length: 600 }
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install nightly --profile minimal
+      - run: cargo install cargo-fuzz --locked
+      - run: |
+          mkdir -p corpus/${{ matrix.target }}
+          if [ ${{ matrix.target }} = file ]; then
+            # An accepted and a refused stream may have the same name.
+            for part in ../vectors/v1/*/; do
+              for vector in "$part"*.opy; do
+                cp "$vector" "corpus/file/$(basename "$part")-$(basename "$vector")"
+              done
+            done
+            cp ../vectors/v1/*.opy corpus/file
+          fi
+          cargo +nightly fuzz run --fuzz-dir . --features targets ${{ matrix.target }} -- \
+            -max_len=${{ matrix.length }} -len_control=0 -max_total_time=60 \
+            -timeout=30 -rss_limit_mb=2048 -malloc_limit_mb=256

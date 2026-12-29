@@ -1,0 +1,46 @@
+[package]
+name = "opy-bridge"
+version = "0.1.0"
+edition = "2021"
+# That of `bridge_api`.
+rust-version = "1.89"
+# Links `bridge_api`, which is GPL-3.0-or-later, and is loaded into a program
+# under the same licence.
+license = "GPL-3.0-or-later"
+description = "Omniphony decoder bridge for the OPY format, bitstream version 1"
+publish = false
+
+# cdylib: what a host loads. Its file is `libopy_bridge.so`: hosts look for
+# `*_bridge`. rlib: what the tests link.
+[lib]
+name = "opy_bridge"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = ["cross-prediction"]
+# Prediction between elements (INT-2c). Without it, a stream that uses it is
+# refused (INT-2d).
+cross-prediction = ["opy-decoder/cross-prediction", "opy-carrier/cross-prediction"]
+
+[dependencies]
+opy-decoder = { path = "../decoder", default-features = false }
+opy-carrier = { path = "../carrier", default-features = false }
+# A host loads a bridge only if both have the same minor version of
+# `bridge_api`. This revision of the public repository has 0.6.0.
+bridge_api = { git = "https://github.com/mgth/Omniphony", rev = "dcc9122d829d8c9e58ea1041c2f39ec81543d9bb" }
+abi_stable = "0.11"
+
+[dev-dependencies]
+# Loads `liborender` for tests/host.rs. `abi_stable` brings this version.
+libloading = "0.7"
+
+[profile.release]
+lto = true
+codegen-units = 1
+
+# The tests decode a lot.
+[profile.dev]
+opt-level = 1
+
+# This crate stands alone: there is no Cargo workspace at the repository root.
+[workspace]

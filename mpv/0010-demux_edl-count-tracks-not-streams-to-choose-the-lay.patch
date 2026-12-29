@@ -1,0 +1,54 @@
+From 8df5a60c10471c83f3a9bdb9cfc7376182ace77b Mon Sep 17 00:00:00 2001
+From: mgth <2568124+mgth@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 16:53:26 +0100
+Subject: [PATCH 10/10] demux_edl: count tracks, not streams, to choose the
+ layout
+
+Without an explicit layout, the file with the most streams gives the track
+list. One track may now make several streams, so a sound file in three
+languages won over a film with one, whose picture was then hidden. The streams
+of one track share their ff_index: count these.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ demux/demux_edl.c | 17 ++++++++++++++++-
+ 1 file changed, 16 insertions(+), 1 deletion(-)
+
+diff --git a/demux/demux_edl.c b/demux/demux_edl.c
+index dc0f7ca268..b01f75e57f 100644
+--- a/demux/demux_edl.c
++++ b/demux/demux_edl.c
+@@ -406,6 +406,21 @@ static void resolve_timestamps(struct tl_part *part, struct demuxer *demuxer)
+         part->offset = demuxer->start_time;
+ }
+ 
++// The number of streams, those that come from one track of the file taken together.
++static int count_tracks(struct demuxer *d)
++{
++    int tracks = 0;
++    for (int n = 0; n < demux_get_num_stream(d); n++) {
++        bool seen = false;
++        for (int i = 0; i < n && !seen; i++) {
++            seen = demux_get_stream(d, i)->ff_index ==
++                   demux_get_stream(d, n)->ff_index;
++        }
++        tracks += !seen;
++    }
++    return tracks;
++}
++
+ static struct timeline_par *build_timeline(struct timeline *root,
+                                            struct tl_root *edl_root,
+                                            struct tl_parts *parts)
+@@ -552,7 +567,7 @@ static struct timeline_par *build_timeline(struct timeline *root,
+             if (!s)
+                 continue;
+             if (!tl->track_layout ||
+-                demux_get_num_stream(s) > demux_get_num_stream(tl->track_layout))
++                count_tracks(s) > count_tracks(tl->track_layout))
+                 tl->track_layout = s;
+         }
+     }
+-- 
+2.56.1
+

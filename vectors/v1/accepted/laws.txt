@@ -1,0 +1,3 @@
+# Every scale with every shape, in a random order, whose samples take all the symbols of each table in turn, and long ones behind the escape.
+unit 0 0 48000
+samples 0 0 937f0b7ba1316e2d

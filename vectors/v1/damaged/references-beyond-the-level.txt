@@ -1,0 +1,14 @@
+# A block that is skipped, the last one of the unit, is damaged. Elements 5 to 7 have blocks with more references than level 1 allows: only they are lost.
+valid 0
+length 300
+lost 5 0 300
+lost 6 0 300
+lost 7 0 300
+samples 0 ef09d371b7deae62
+samples 1 f8dd2d561067c44a
+samples 2 675a2db534af4e70
+samples 3 fd188ece8297b94f
+samples 4 fdb8d2c14c6004a8
+samples 5 74b4429a2fdd70e5
+samples 6 74b4429a2fdd70e5
+samples 7 74b4429a2fdd70e5

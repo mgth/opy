@@ -1,0 +1,10 @@
+# `total` is 0: the stream ends with the file. `largest_unit` is exact.
+unit 0 0 250
+unit 1 250 250
+unit 2 500 40
+samples 0 0 65c56e9326b5c9dc
+samples 1 0 1b2a00ceffbefa37
+samples 2 0 3aacac4dee9b713b
+samples 0 1 f3f4a523c672e7ed
+samples 1 1 b296d54750c236a0
+samples 2 1 6561574c5369f2ca

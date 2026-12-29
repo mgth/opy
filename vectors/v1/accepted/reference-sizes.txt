@@ -1,0 +1,4 @@
+# Weights of a reference whose integers have every length, of both signs.
+unit 0 0 3200
+samples 0 0 fc80289a64f843cd
+samples 0 1 7b6083f1cc4c4526

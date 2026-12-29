@@ -1,0 +1,50 @@
+From 2701bfb47ae1bbdce1a3f8ed9c3e5055fd50fb5d Mon Sep 17 00:00:00 2001
+From: mgth <2568124+mgth@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 13:23:29 +0100
+Subject: [PATCH 06/10] ad_orender: allow a long tick of drift between units
+
+The binding lets a unit play right after the one before it within 20 ms,
+or within one tick if ticks are longer. Only the other tolerance grew
+with the tick, so a file with longer ticks got gaps that it does not have.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ audio/decode/ad_orender.c | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/audio/decode/ad_orender.c b/audio/decode/ad_orender.c
+index fd0196701a..c0c8cf1b1e 100644
+--- a/audio/decode/ad_orender.c
++++ b/audio/decode/ad_orender.c
+@@ -208,6 +208,7 @@ struct priv {
+      * silence, or an overlap, where the new unit prevails. */
+     bool long_units;
+     double pts_tolerance;       // seconds
++    double pts_drift;           // seconds
+     double units_end;           // where the last unit ends (MP_NOPTS_VALUE: none yet)
+     double block_end;           // the same, from its own timestamp in the container
+     bool unit_open;             // the engine may have more of the current unit
+@@ -776,7 +777,7 @@ static bool follows_on(struct priv *p, double pts)
+ {
+     /* The engine carries timestamps in whole microseconds. */
+     return fabs(pts - p->block_end) <= p->pts_tolerance + 1e-6 &&
+-           fabs(pts - p->units_end) <= LONG_UNIT_DRIFT;
++           fabs(pts - p->units_end) <= p->pts_drift + 1e-6;
+ }
+ 
+ /* OPY: the first piece of a unit is there. Find where the unit
+@@ -1497,9 +1498,11 @@ static struct mp_decoder *create(struct mp_filter *parent,
+     p->long_units = long_units;
+     p->units_end = p->block_end = MP_NOPTS_VALUE;
+     p->pts_tolerance = LONG_UNIT_TOLERANCE;
++    p->pts_drift = LONG_UNIT_DRIFT;
+     if (long_units && codec->native_tb_den > 0) {
+         double tick = codec->native_tb_num / (double)codec->native_tb_den;
+         p->pts_tolerance = MPMAX(p->pts_tolerance, tick);
++        p->pts_drift = MPMAX(p->pts_drift, tick);
+     }
+     /* The hint is provisional: routing follows the *decoded* fact (the
+      * engine's has_objects is live), so classification only happens once the
+-- 
+2.56.1
+

@@ -1,0 +1,38 @@
+name: carrier
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - carrier/**
+      - decoder/**
+      - vectors/**
+      - .github/workflows/carrier.yml
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: carrier
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      # `rust-version` in Cargo.toml.
+      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
+      - run: rustup toolchain install 1.81 --profile minimal
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - run: cargo test --locked --no-default-features
+      - run: cargo +1.81 test --locked
+      # `usize` of 32 bits: the compiler evaluates the assertions of burst.rs.
+      - run: rustup target add armv7-unknown-linux-gnueabihf --toolchain stable
+      - run: cargo +stable check --locked --tests --target armv7-unknown-linux-gnueabihf

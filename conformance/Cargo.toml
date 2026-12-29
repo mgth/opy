@@ -1,0 +1,26 @@
+[package]
+name = "opy-conformance"
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.89"
+license = "GPL-3.0-or-later"
+description = "Writes the conformance vectors of the OPY format, version 1"
+publish = false
+
+[features]
+default = ["cross-prediction"]
+# Read by `decoder/tests/common`. This program is always built with it.
+cross-prediction = []
+
+[dependencies]
+# Codes the audio. The expected samples are those that were given to it.
+opy-encoder = { path = "../encoder" }
+# Types of the metadata only: the expected values come from the model of
+# `decoder/tests/common/writer.rs`.
+opy-decoder = { path = "../decoder", default-features = false, features = ["cross-prediction"] }
+
+[profile.dev]
+opt-level = 1
+
+# This crate stands alone: there is no Cargo workspace at the repository root.
+[workspace]

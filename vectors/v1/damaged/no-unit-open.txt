@@ -1,0 +1,15 @@
+# `total` is 0, and there is no unit: a stream has at least one.
+valid 0
+length 0
+samples 0 cbf29ce484222325
+samples 1 cbf29ce484222325
+samples 2 cbf29ce484222325
+samples 3 cbf29ce484222325
+base 0 hash cbf29ce484222325
+base 1 hash cbf29ce484222325
+base 2 hash cbf29ce484222325
+base 3 hash cbf29ce484222325
+curves 0 hash cbf29ce484222325
+curves 1 hash cbf29ce484222325
+curves 2 hash cbf29ce484222325
+curves 3 hash cbf29ce484222325

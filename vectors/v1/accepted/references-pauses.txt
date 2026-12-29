@@ -1,0 +1,4 @@
+# An element with a pause every other piece, predicted from its own past and from one that has none: the past of a pause is the opposite of the mix.
+unit 0 0 3200
+samples 0 0 a553a1f504f11255
+samples 0 1 09f246c13562ac5d

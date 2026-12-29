@@ -1,0 +1,45 @@
+[package]
+name = "opy-encoder"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+license = "GPL-3.0-or-later"
+description = "Lossless encoder for the OPY format, bitstream version 1"
+publish = false
+
+[lib]
+name = "opy_encoder"
+
+[[bin]]
+name = "opy-encode"
+path = "src/main.rs"
+
+[features]
+default = ["cross-prediction"]
+# Prediction between elements (INT-2c). Without it, the code of the tool is
+# left out of the build (INT-2d): cargo build --no-default-features
+cross-prediction = []
+
+[dependencies]
+language-tags = "0.3.2"
+# Reads the object audio metadata of ETSI TS 103 420.
+oamd = { git = "https://github.com/harletty/oamd", rev = "2a9e9070f084a00699308ee05a5f9ba1cb5cdf7d" }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1"
+# The Matroska track of MATROSKA.md.
+opy-matroska = { path = "../matroska" }
+
+[dev-dependencies]
+# Reads in the tests what the encoder writes.
+opy-decoder = { path = "../decoder", default-features = false, features = ["cross-prediction"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+
+# The codec loops are too slow without optimisation, even for tests.
+[profile.test]
+opt-level = 2
+
+# This crate stands alone: there is no Cargo workspace at the repository root.
+[workspace]

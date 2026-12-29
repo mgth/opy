@@ -1,0 +1,34 @@
+[package]
+name = "opy-add"
+version = "0.1.0"
+edition = "2021"
+# That of the encoder.
+rust-version = "1.89"
+license = "GPL-3.0-or-later"
+description = "Puts the languages of a film in one file of the OPY format"
+publish = false
+
+[lib]
+name = "opy_add"
+
+[features]
+default = ["cross-prediction"]
+# Prediction between elements (INT-2c). Without it, a file that uses it is
+# refused (INT-2d).
+cross-prediction = ["opy-decoder/cross-prediction", "opy-encoder/cross-prediction"]
+
+[dependencies]
+opy-decoder = { path = "../decoder", default-features = false }
+opy-encoder = { path = "../encoder", default-features = false }
+opy-matroska = { path = "../matroska" }
+
+[profile.release]
+lto = true
+codegen-units = 1
+
+# The codec loops are too slow without optimisation, even for tests.
+[profile.test]
+opt-level = 2
+
+# This crate stands alone: there is no Cargo workspace at the repository root.
+[workspace]

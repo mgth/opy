@@ -1,0 +1,16 @@
+# PROGRAMME: the samples can be decoded, but nothing says where they play.
+valid 0
+length 750
+unknown 0 750
+samples 0 a40684b77fda9726
+samples 1 1e35b6f7527dd9f5
+samples 2 4a35217e43ea66df
+samples 3 766181da1ddc5853
+base 0 hash cbf29ce484222325
+base 1 hash cbf29ce484222325
+base 2 hash cbf29ce484222325
+base 3 hash cbf29ce484222325
+curves 0 hash cbf29ce484222325
+curves 1 hash cbf29ce484222325
+curves 2 hash cbf29ce484222325
+curves 3 hash cbf29ce484222325

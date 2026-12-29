@@ -1,0 +1,355 @@
+# As many events of an element and curves of a property as allowed begin in the second unit, the curves after one that is under way at its start and began more than one second before the last of them.
+unit 0 0 48000
+unit 1 48000 1300
+samples 0 0 9ebf9a6ec921bb25
+samples 1 0 4a6548275f1f1965
+samples 0 1 9ebf9a6ec921bb25
+samples 1 1 4a6548275f1f1965
+tool "opy-conformance"
+start 0
+frame_rate 0 0
+grid cartesian 31 31 15 31 1 32
+element "" grid 0 object
+element "" grid 0 object
+origin "synthetic" 0 0 : 0 1
+event 0 1 10 47993 size 7 0 0
+event 1 0 0 0 snap 1
+event 1 0 1 0 snap 1
+event 1 0 2 0 snap 1
+event 1 0 3 0 snap 1
+event 1 0 4 0 snap 1
+event 1 0 5 0 snap 1
+event 1 0 6 0 snap 1
+event 1 0 7 0 snap 1
+event 1 0 8 0 snap 1
+event 1 0 9 0 snap 1
+event 1 0 10 0 snap 1
+event 1 0 11 0 snap 1
+event 1 0 12 0 snap 1
+event 1 0 13 0 snap 1
+event 1 0 14 0 snap 1
+event 1 0 15 0 snap 1
+event 1 0 16 0 snap 1
+event 1 0 17 0 snap 1
+event 1 0 18 0 snap 1
+event 1 0 19 0 snap 1
+event 1 0 20 0 snap 1
+event 1 0 21 0 snap 1
+event 1 0 22 0 snap 1
+event 1 0 23 0 snap 1
+event 1 0 24 0 snap 1
+event 1 0 25 0 snap 1
+event 1 0 26 0 snap 1
+event 1 0 27 0 snap 1
+event 1 0 28 0 snap 1
+event 1 0 29 0 snap 1
+event 1 0 30 0 snap 1
+event 1 0 31 0 snap 1
+event 1 0 32 0 snap 1
+event 1 0 33 0 snap 1
+event 1 0 34 0 snap 1
+event 1 0 35 0 snap 1
+event 1 0 36 0 snap 1
+event 1 0 37 0 snap 1
+event 1 0 38 0 snap 1
+event 1 0 39 0 snap 1
+event 1 0 40 0 snap 1
+event 1 0 41 0 snap 1
+event 1 0 42 0 snap 1
+event 1 0 43 0 snap 1
+event 1 0 44 0 snap 1
+event 1 0 45 0 snap 1
+event 1 0 46 0 snap 1
+event 1 0 47 0 snap 1
+event 1 0 48 0 snap 1
+event 1 0 49 0 snap 1
+event 1 0 50 0 snap 1
+event 1 0 51 0 snap 1
+event 1 0 52 0 snap 1
+event 1 0 53 0 snap 1
+event 1 0 54 0 snap 1
+event 1 0 55 0 snap 1
+event 1 0 56 0 snap 1
+event 1 0 57 0 snap 1
+event 1 0 58 0 snap 1
+event 1 0 59 0 snap 1
+event 1 0 60 0 snap 1
+event 1 0 61 0 snap 1
+event 1 0 62 0 snap 1
+event 1 0 63 0 snap 1
+event 1 0 64 0 snap 1
+event 1 0 65 0 snap 1
+event 1 0 66 0 snap 1
+event 1 0 67 0 snap 1
+event 1 0 68 0 snap 1
+event 1 0 69 0 snap 1
+event 1 0 70 0 snap 1
+event 1 0 71 0 snap 1
+event 1 0 72 0 snap 1
+event 1 0 73 0 snap 1
+event 1 0 74 0 snap 1
+event 1 0 75 0 snap 1
+event 1 0 76 0 snap 1
+event 1 0 77 0 snap 1
+event 1 0 78 0 snap 1
+event 1 0 79 0 snap 1
+event 1 0 80 0 snap 1
+event 1 0 81 0 snap 1
+event 1 0 82 0 snap 1
+event 1 0 83 0 snap 1
+event 1 0 84 0 snap 1
+event 1 0 85 0 snap 1
+event 1 0 86 0 snap 1
+event 1 0 87 0 snap 1
+event 1 0 88 0 snap 1
+event 1 0 89 0 snap 1
+event 1 0 90 0 snap 1
+event 1 0 91 0 snap 1
+event 1 0 92 0 snap 1
+event 1 0 93 0 snap 1
+event 1 0 94 0 snap 1
+event 1 0 95 0 snap 1
+event 1 0 96 0 snap 1
+event 1 0 97 0 snap 1
+event 1 0 98 0 snap 1
+event 1 0 99 0 snap 1
+event 1 0 100 0 snap 1
+event 1 0 101 0 snap 1
+event 1 0 102 0 snap 1
+event 1 0 103 0 snap 1
+event 1 0 104 0 snap 1
+event 1 0 105 0 snap 1
+event 1 0 106 0 snap 1
+event 1 0 107 0 snap 1
+event 1 0 108 0 snap 1
+event 1 0 109 0 snap 1
+event 1 0 110 0 snap 1
+event 1 0 111 0 snap 1
+event 1 0 112 0 snap 1
+event 1 0 113 0 snap 1
+event 1 0 114 0 snap 1
+event 1 0 115 0 snap 1
+event 1 0 116 0 snap 1
+event 1 0 117 0 snap 1
+event 1 0 118 0 snap 1
+event 1 0 119 0 snap 1
+event 1 0 120 0 snap 1
+event 1 0 121 0 snap 1
+event 1 0 122 0 snap 1
+event 1 0 123 0 snap 1
+event 1 0 124 0 snap 1
+event 1 0 125 0 snap 1
+event 1 0 126 0 snap 1
+event 1 0 127 0 snap 1
+event 1 0 128 0 snap 1
+event 1 0 129 0 snap 1
+event 1 0 130 0 snap 1
+event 1 0 131 0 snap 1
+event 1 0 132 0 snap 1
+event 1 0 133 0 snap 1
+event 1 0 134 0 snap 1
+event 1 0 135 0 snap 1
+event 1 0 136 0 snap 1
+event 1 0 137 0 snap 1
+event 1 0 138 0 snap 1
+event 1 0 139 0 snap 1
+event 1 0 140 0 snap 1
+event 1 0 141 0 snap 1
+event 1 0 142 0 snap 1
+event 1 0 143 0 snap 1
+event 1 0 144 0 snap 1
+event 1 0 145 0 snap 1
+event 1 0 146 0 snap 1
+event 1 0 147 0 snap 1
+event 1 0 148 0 snap 1
+event 1 0 149 0 snap 1
+event 1 0 150 0 snap 1
+event 1 0 151 0 snap 1
+event 1 0 152 0 snap 1
+event 1 0 153 0 snap 1
+event 1 0 154 0 snap 1
+event 1 0 155 0 snap 1
+event 1 0 156 0 snap 1
+event 1 0 157 0 snap 1
+event 1 0 158 0 snap 1
+event 1 0 159 0 snap 1
+event 1 0 160 0 snap 1
+event 1 0 161 0 snap 1
+event 1 0 162 0 snap 1
+event 1 0 163 0 snap 1
+event 1 0 164 0 snap 1
+event 1 0 165 0 snap 1
+event 1 0 166 0 snap 1
+event 1 0 167 0 snap 1
+event 1 0 168 0 snap 1
+event 1 0 169 0 snap 1
+event 1 0 170 0 snap 1
+event 1 0 171 0 snap 1
+event 1 0 172 0 snap 1
+event 1 0 173 0 snap 1
+event 1 0 174 0 snap 1
+event 1 0 175 0 snap 1
+event 1 0 176 0 snap 1
+event 1 0 177 0 snap 1
+event 1 0 178 0 snap 1
+event 1 0 179 0 snap 1
+event 1 0 180 0 snap 1
+event 1 0 181 0 snap 1
+event 1 0 182 0 snap 1
+event 1 0 183 0 snap 1
+event 1 0 184 0 snap 1
+event 1 0 185 0 snap 1
+event 1 0 186 0 snap 1
+event 1 0 187 0 snap 1
+event 1 0 188 0 snap 1
+event 1 0 189 0 snap 1
+event 1 0 190 0 snap 1
+event 1 0 191 0 snap 1
+event 1 0 192 0 snap 1
+event 1 0 193 0 snap 1
+event 1 0 194 0 snap 1
+event 1 0 195 0 snap 1
+event 1 0 196 0 snap 1
+event 1 0 197 0 snap 1
+event 1 0 198 0 snap 1
+event 1 0 199 0 snap 1
+event 1 0 200 0 snap 1
+event 1 0 201 0 snap 1
+event 1 0 202 0 snap 1
+event 1 0 203 0 snap 1
+event 1 0 204 0 snap 1
+event 1 0 205 0 snap 1
+event 1 0 206 0 snap 1
+event 1 0 207 0 snap 1
+event 1 0 208 0 snap 1
+event 1 0 209 0 snap 1
+event 1 0 210 0 snap 1
+event 1 0 211 0 snap 1
+event 1 0 212 0 snap 1
+event 1 0 213 0 snap 1
+event 1 0 214 0 snap 1
+event 1 0 215 0 snap 1
+event 1 0 216 0 snap 1
+event 1 0 217 0 snap 1
+event 1 0 218 0 snap 1
+event 1 0 219 0 snap 1
+event 1 0 220 0 snap 1
+event 1 0 221 0 snap 1
+event 1 0 222 0 snap 1
+event 1 0 223 0 snap 1
+event 1 0 224 0 snap 1
+event 1 0 225 0 snap 1
+event 1 0 226 0 snap 1
+event 1 0 227 0 snap 1
+event 1 0 228 0 snap 1
+event 1 0 229 0 snap 1
+event 1 0 230 0 snap 1
+event 1 0 231 0 snap 1
+event 1 0 232 0 snap 1
+event 1 0 233 0 snap 1
+event 1 0 234 0 snap 1
+event 1 0 235 0 snap 1
+event 1 0 236 0 snap 1
+event 1 0 237 0 snap 1
+event 1 0 238 0 snap 1
+event 1 0 239 0 snap 1
+event 1 0 240 0 snap 1
+event 1 0 241 0 snap 1
+event 1 0 242 0 snap 1
+event 1 0 243 0 snap 1
+event 1 0 244 0 snap 1
+event 1 0 245 0 snap 1
+event 1 0 246 0 snap 1
+event 1 0 247 0 snap 1
+event 1 0 248 0 snap 1
+event 1 0 249 0 snap 1
+event 1 1 5 3 size 1 0 0
+event 1 1 10 3 size 2 0 0
+event 1 1 15 3 size 3 0 0
+event 1 1 20 3 size 4 0 0
+event 1 1 25 3 size 5 0 0
+event 1 1 30 3 size 6 0 0
+event 1 1 35 3 size 7 0 0
+event 1 1 40 3 size 8 0 0
+event 1 1 45 3 size 9 0 0
+event 1 1 50 3 size 10 0 0
+event 1 1 55 3 size 11 0 0
+event 1 1 60 3 size 12 0 0
+event 1 1 65 3 size 13 0 0
+event 1 1 70 3 size 14 0 0
+event 1 1 75 3 size 15 0 0
+event 1 1 80 3 size 16 0 0
+event 1 1 85 3 size 17 0 0
+event 1 1 90 3 size 18 0 0
+event 1 1 95 3 size 19 0 0
+event 1 1 100 3 size 20 0 0
+event 1 1 105 3 size 21 0 0
+event 1 1 110 3 size 22 0 0
+event 1 1 115 3 size 23 0 0
+event 1 1 120 3 size 24 0 0
+event 1 1 125 3 size 25 0 0
+event 1 1 130 3 size 26 0 0
+event 1 1 135 3 size 27 0 0
+event 1 1 140 3 size 28 0 0
+event 1 1 145 3 size 29 0 0
+event 1 1 150 3 size 30 0 0
+event 1 1 155 3 size 0 0 0
+event 1 1 160 3 size 1 0 0
+event 1 1 165 3 size 2 0 0
+event 1 1 170 3 size 3 0 0
+event 1 1 175 3 size 4 0 0
+event 1 1 180 3 size 5 0 0
+event 1 1 185 3 size 6 0 0
+event 1 1 190 3 size 7 0 0
+event 1 1 195 3 size 8 0 0
+event 1 1 200 3 size 9 0 0
+event 1 1 205 3 size 10 0 0
+event 1 1 210 3 size 11 0 0
+event 1 1 215 3 size 12 0 0
+event 1 1 220 3 size 13 0 0
+event 1 1 225 3 size 14 0 0
+event 1 1 230 3 size 15 0 0
+event 1 1 235 3 size 16 0 0
+event 1 1 240 3 size 17 0 0
+event 1 1 245 3 size 18 0 0
+event 1 1 250 3 size 19 0 0
+base 0 hash b91fc84af3307e25
+base 0 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 0 11 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 0 47999 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 0 48000 0 0 0 0 1073741824 0 0 0 1 32 1 0 0 0 0 0 0 0
+base 0 48001 0 0 0 0 1073741824 0 0 0 1 32 1 0 0 0 0 0 0 0
+base 0 48002 0 0 0 0 1073741824 0 0 0 1 32 1 0 0 0 0 0 0 0
+base 0 48003 0 0 0 0 1073741824 0 0 0 1 32 1 0 0 0 0 0 0 0
+base 0 48006 0 0 0 0 1073741824 0 0 0 1 32 1 0 0 0 0 0 0 0
+base 0 49299 0 0 0 0 1073741824 0 0 0 1 32 1 0 0 0 0 0 0 0
+base 1 hash 7c4aecb3a735225f
+base 1 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 1 11 0 0 0 0 1073741824 5052 0 0 1 32 0 0 0 0 0 0 0 0
+base 1 47999 0 0 0 0 1073741824 242437623 0 0 1 32 0 0 0 0 0 0 0 0
+base 1 48000 0 0 0 0 1073741824 242442675 0 0 1 32 0 0 0 0 0 0 0 0
+base 1 48001 0 0 0 0 1073741824 242447727 0 0 1 32 0 0 0 0 0 0 0 0
+base 1 48002 0 0 0 0 1073741824 242452779 0 0 1 32 0 0 0 0 0 0 0 0
+base 1 48003 0 0 0 0 1073741824 242457831 0 0 1 32 0 0 0 0 0 0 0 0
+base 1 48006 0 0 0 0 1073741824 173184165 0 0 1 32 0 0 0 0 0 0 0 0
+base 1 49299 0 0 0 0 1073741824 658099828 0 0 1 32 0 0 0 0 0 0 0 0
+curves 0 hash b91fc84af3307e25
+curves 0 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+curves 0 11 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+curves 0 47999 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+curves 0 48000 0 0 0 0 1073741824 0 0 0 1 32 1 0 0 0 0 0 0 0
+curves 0 48001 0 0 0 0 1073741824 0 0 0 1 32 1 0 0 0 0 0 0 0
+curves 0 48002 0 0 0 0 1073741824 0 0 0 1 32 1 0 0 0 0 0 0 0
+curves 0 48003 0 0 0 0 1073741824 0 0 0 1 32 1 0 0 0 0 0 0 0
+curves 0 48006 0 0 0 0 1073741824 0 0 0 1 32 1 0 0 0 0 0 0 0
+curves 0 49299 0 0 0 0 1073741824 0 0 0 1 32 1 0 0 0 0 0 0 0
+curves 1 hash ec90441ccf5a5f20
+curves 1 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+curves 1 11 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+curves 1 47999 0 0 0 0 1073741824 242423048 0 0 1 32 0 0 0 0 0 0 0 0
+curves 1 48000 0 0 0 0 1073741824 242431738 0 0 1 32 0 0 0 0 0 0 0 0
+curves 1 48001 0 0 0 0 1073741824 242440431 0 0 1 32 0 0 0 0 0 0 0 0
+curves 1 48002 0 0 0 0 1073741824 242449128 0 0 1 32 0 0 0 0 0 0 0 0
+curves 1 48003 0 0 0 0 1073741824 242457831 0 0 1 32 0 0 0 0 0 0 0 0
+curves 1 48006 0 0 0 0 1073741824 210004021 0 0 1 32 0 0 0 0 0 0 0 0
+curves 1 49299 0 0 0 0 1073741824 658099828 0 0 1 32 0 0 0 0 0 0 0 0

@@ -1,0 +1,3 @@
+# Coded data that `raw` limits to the largest number of its bits.
+unit 0 0 640
+samples 0 0 f231d0c041ff63d5

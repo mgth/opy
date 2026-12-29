@@ -1,0 +1,10 @@
+# A coding group as large as allowed, each of whose elements refers to at most as many others as allowed.
+unit 0 0 300
+samples 0 0 ef09d371b7deae62
+samples 0 1 f8dd2d561067c44a
+samples 0 2 675a2db534af4e70
+samples 0 3 fd188ece8297b94f
+samples 0 4 fdb8d2c14c6004a8
+samples 0 5 835767cc7b376fc0
+samples 0 6 dccda7bf0cc5cc62
+samples 0 7 4f50b800bc983294

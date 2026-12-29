@@ -1,0 +1,7 @@
+# Units of 100 samples with a step phase of 159, 100 and 99: one piece, one piece, then two, the last of which is one sample.
+unit 0 0 100
+unit 1 100 100
+unit 2 200 100
+samples 0 0 1e88aeffa2a18478
+samples 1 0 ae5d2589b3f62724
+samples 2 0 d0f015befdc3f321

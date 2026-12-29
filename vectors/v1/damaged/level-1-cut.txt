@@ -1,0 +1,5 @@
+# 19 units of one sample, and one sample is missing before N: it takes one unit, the last that may begin in this second.
+valid 19
+length 20
+lost 0 19 20
+samples 0 f14b84b8290b8965

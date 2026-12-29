@@ -1,0 +1,9 @@
+# Empty coded data, or a few zero bytes: silence.
+unit 0 0 400
+unit 1 400 300
+samples 0 0 a947e50590de8025
+samples 1 0 74b4429a2fdd70e5
+samples 0 1 a947e50590de8025
+samples 1 1 74b4429a2fdd70e5
+samples 0 2 a947e50590de8025
+samples 1 2 74b4429a2fdd70e5

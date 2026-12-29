@@ -1,0 +1,5 @@
+# The adaptive filters multiply 32-bit integers into 64 bits. The instruction
+# for that (pmuldq) comes with SSE4.1, which every x86-64 processor since about
+# 2009 has but the default target leaves out.
+[target.'cfg(target_arch = "x86_64")']
+rustflags = ["-C", "target-cpu=x86-64-v2"]

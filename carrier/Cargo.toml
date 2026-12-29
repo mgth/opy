@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "opy-carrier"
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.81"
+license = "Apache-2.0"
+description = "Private IEC 61937 encapsulation of the OPY format, version 0 (working draft)"
+publish = false
+
+[features]
+default = ["cross-prediction"]
+# Accept streams that use prediction between elements (INT-2d). Nothing is
+# decoded here: the feature is that of the decoder, which reads the headers.
+cross-prediction = ["opy-decoder/cross-prediction"]
+
+[dependencies]
+opy-decoder = { path = "../decoder", default-features = false }
+
+[profile.dev]
+opt-level = 1

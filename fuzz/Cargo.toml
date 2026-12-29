@@ -1,0 +1,48 @@
+[package]
+name = "opy-fuzz"
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.89"
+license = "GPL-3.0-or-later"
+description = "Fuzzing of the reference decoder of the OPY format, against the decoder of the encoder"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[features]
+default = ["cross-prediction"]
+# Read by `decoder/tests/common`. This program is always built with it.
+cross-prediction = []
+# The targets of cargo-fuzz, which need a nightly compiler. The tests do not.
+targets = ["dep:libfuzzer-sys"]
+
+[dependencies]
+libfuzzer-sys = { version = "0.4", optional = true }
+opy-decoder = { path = "../decoder", default-features = false, features = ["cross-prediction"] }
+opy-encoder = { path = "../encoder" }
+
+[[bin]]
+name = "file"
+path = "fuzz_targets/file.rs"
+required-features = ["targets"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "scene"
+path = "fuzz_targets/scene.rs"
+required-features = ["targets"]
+test = false
+doc = false
+bench = false
+
+# Overflow checks and debug assertions stay on.
+[profile.release]
+debug = 1
+debug-assertions = true
+overflow-checks = true
+
+# This crate stands alone: there is no Cargo workspace at the repository root.
+[workspace]

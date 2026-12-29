@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "opy-decoder"
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.81"
+license = "Apache-2.0"
+description = "Reference decoder of the OPY format, version 1 (working draft)"
+publish = false
+
+[features]
+default = ["cross-prediction", "cli"]
+# Prediction between elements (INT-2c). Without this feature the code of the
+# tool is left out, and a stream that uses it is refused (INT-2d).
+cross-prediction = []
+# The command-line program. It needs `std`; the library does not.
+cli = ["dep:opy-matroska"]
+
+# For the program only: the library has no dependency.
+[dependencies]
+opy-matroska = { path = "../matroska", optional = true }
+
+[[bin]]
+name = "opy"
+path = "src/bin/opy/main.rs"
+required-features = ["cli"]
+
+[profile.release]
+lto = true
+codegen-units = 1
+
+# The tests decode a lot. Overflow checks and debug assertions stay on.
+[profile.dev]
+opt-level = 1

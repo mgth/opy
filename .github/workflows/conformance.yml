@@ -1,0 +1,39 @@
+name: Conformance vectors
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - conformance/**
+      - decoder/**
+      - encoder/**
+      - matroska/**
+      - tables/**
+      - vectors/**
+      - .github/workflows/conformance.yml
+  pull_request:
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: conformance-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: conformance
+
+jobs:
+  # The vectors are those that the generator writes. That the decoder passes
+  # them is a test of the decoder.
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked --release

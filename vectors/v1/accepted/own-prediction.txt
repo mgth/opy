@@ -1,0 +1,7 @@
+# Every number of own coefficients, of many sizes, kept or changed from block to block; blocks without a coded sample, which keep those before.
+unit 0 0 3500
+unit 1 3500 500
+samples 0 0 5987264b7f550027
+samples 1 0 4bb5c0142a53e909
+samples 0 1 44fe5fce0268dfe4
+samples 1 1 8bc231493c5d33fc
