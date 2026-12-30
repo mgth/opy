@@ -620,7 +620,7 @@ fn channel_pose(label: RChannelLabel, [azimuth, elevation]: [i64; 2]) -> Option<
         elevation = elevation.signum() * TURN / 2 - elevation;
         azimuth = reduce(azimuth + TURN / 2);
     }
-    (label != RChannelLabel::Unknown).then(|| RChannelPose {
+    (label != RChannelLabel::Unknown).then_some(RChannelPose {
         label,
         azimuth_deg: azimuth as f32 / 100.0,
         elevation_deg: elevation as f32 / 100.0,
