@@ -1,86 +1,75 @@
-# Changes to mpv
+# Playing a track in mpv
 
-Ten commits that make mpv play a track of this format out of `.mka` and `.mkv`,
-rendered by Omniphony. They are in no branch of the fork yet, so they are kept here as
-patches. This is a copy: nothing builds or tests it here.
+The branch [`orender`](https://github.com/mgth/mpv/tree/orender) of
+[mgth/mpv](https://github.com/mgth/mpv) plays a track of this format out of `.mka` and
+`.mkv`, rendered by Omniphony. No released version of mpv does, nor does the branch
+`release/0.42` of that fork.
 
-| Patch | What it does |
-|---|---|
-| 0001 | Recognises the track, hands it to the engine, keeps the dates, seeks |
-| 0002 | In an overlap, the new unit prevails, as [MATROSKA.md](../MATROSKA.md) says |
-| 0003 | Renders a long unit piece by piece, so that a live setting is heard sooner |
-| 0004 | A comment |
-| 0005 | Tells the engine where the track ends |
-| 0006 | Ticks longer than 20 ms make no gaps |
-| 0007 | Reads the presentations of a header, with a test |
-| 0008 | One audio track for each presentation |
-| 0009 | In a timeline (EDL, ordered chapters), finds the same language in each file |
-| 0010 | In an EDL, languages do not count as tracks to choose the file that gives the track list |
+## What it takes
 
-They apply to commit `1b7665e32c` of [mgth/mpv](https://github.com/mgth/mpv), branch
-`orender`:
+| | From | |
+|---|---|---|
+| mpv | [mgth/mpv](https://github.com/mgth/mpv), branch `orender` | to be built, commit `85a057bd66` or later |
+| the engine, `liborender` | [Omniphony](https://github.com/mgth/Omniphony) | v0.8.0 or later |
+| the bridge | [bridge/](../bridge/) of this repository | to be built, for the same minor version of `bridge_api` as the engine: 0.6 |
+
+With everything built by hand:
 
 ```
-git switch -c opy-track 1b7665e32c
-git am /path/to/opy/mpv/*.patch
+git clone -b orender https://github.com/mgth/mpv
+(cd mpv && meson setup build && meson compile -C build)
+
+git clone https://github.com/mgth/Omniphony
+(cd Omniphony/omniphony-renderer && cargo build --release -p orender_ffi)
+
+git clone https://github.com/mgth/opy
+(cd opy/bridge && cargo build --release)
 ```
 
-On the branch `release/0.42` of the same fork (not the one of mpv itself, which has
-no `ad_orender.c`), the first one conflicts, in `audio/decode/ad_orender.c` and
-`demux/demux_mkv.c`.
+What each build needs is said in the
+[README of mpv](https://github.com/mgth/mpv/blob/orender/README.md#compilation) and in the
+[quick start of Omniphony](https://github.com/mgth/Omniphony/blob/main/omniphony-renderer/QUICKSTART.md#2-build).
+Then, on Linux:
+
+```
+mpv/build/mpv --ad=orender \
+    --ad-orender-library="$PWD/Omniphony/omniphony-renderer/target/release/liborender.so" \
+    --ad-orender-bridge-path="$PWD/opy/bridge/target/release/libopy_bridge.so" \
+    film.mkv
+```
+
+The loudspeakers come from the configuration of Omniphony, 7.1.4 if there is none. Its
+[page on mpv](https://github.com/mgth/Omniphony/blob/main/docs/mpv-omniphony.md) says where
+the engine and the bridges are looked for without these options. The bridge has to be given
+by its path, or stand in the folder that holds the other ones.
 
 ## Languages
 
-A track with several presentations appears as several audio tracks, in their order,
-each with its name and its language, as [MATROSKA.md](../MATROSKA.md) says in 1.4. So the
-menu, the key `#`, `--alang=fr` and `--aid=2` choose a language. The properties `src-id` and
-`ff-index` are those of the Matroska track, the same for all of them. A stream with one
-presentation, with none or with more than 255 is a single track. So is one whose header
-mpv cannot read: it verifies the blocks, their checks and the presentations. The bridge
-verifies the rest, such as the values in HEAD and the grids, so a stream that breaks the
-format there may show several tracks, none of which plays.
-
-The engine takes a presentation from its configuration only (`render.presentation`), when
-it starts. mpv therefore gives the bridge a header of its own: the `CodecPrivate` with a
-PROGRAMME that lists the chosen presentation alone, and a new `check` for that block. No
-other check covers PROGRAMME ([BITSTREAM.md](../BITSTREAM.md), section 2). What comes out
-is the same, bit for bit, as from a file that holds that presentation alone.
-
-So the track chosen in mpv prevails over `render.presentation`. If that asks for
-another number than 0, the bridge warns that there is no such presentation, and plays the
-right one. The setting no longer chooses the language in mpv either: `--alang` does.
-
-With a key `presentation` in `orender_set_option`, taken before the first packet and with
-the values that the [bridge](../bridge/README.md) accepts, mpv could state the number of the
-track and leave the header as it is.
+A track with several presentations appears as several audio tracks, in their order, each
+with its name and its language, as [MATROSKA.md](../MATROSKA.md) says in 1.4. So the menu,
+the key `#`, `--alang=fr` and `--aid=2` choose a language. That choice prevails over
+`render.presentation` in the configuration of Omniphony. If that asks for another number
+than 0, the bridge warns that there is no such presentation, and the right one plays.
 
 ## Limits
 
-Where they do less than [MATROSKA.md](../MATROSKA.md) asks of a reader:
+Where it does less than [MATROSKA.md](../MATROSKA.md) asks of a reader:
 
-- A track of another version, such as `A_OPY0`, is one of an unknown codec: nothing says that
-  its version is the reason (1.1).
-- The time of the first unit is the one of its Block, exact to the tick, not to the
-  sample (2.4, step 1).
-- `CueCodecState` is not looked for before a seek (section 3). A `CodecState` stops the
-  track only once its Block is read; after a seek past it, the units that follow are
-  still handed to the engine.
-- A track in which `TrackNumber`, `CodecID`, `CodecPrivate` or `TrackTimestampScale` is
-  repeated is not refused (section 4).
+- A track of another version, such as `A_OPY0`, is one of an unknown codec: nothing says
+  that its version is the reason (1.1).
+- A damaged `CodecPrivate` is not refused with a clear message: the track plays anyway, or is
+  silent with an error of the engine. Nor is a Block refused that holds anything but one
+  UNIT and the skippable blocks after it (2.1).
+- The time of the first unit is the one of its Block, exact to the tick, not to the sample
+  (2.4, step 1).
+- If the index does not mention a `CodecState`, what was read past it before it was found
+  still plays from the cache (section 3).
 - A Block whose track number is that of no `TrackEntry` is passed over without a word
-  (section 4). If it was the last unit of the track, in a stream that does not state its
-  length, nothing tells that it is lost.
+  (section 4).
 
-In a timeline, a file that lacks the language chosen is silent while it lasts, as
-one that lacks an audio track is. This is so if one of the files has several languages in
-one track, and both state theirs. Regions do not count: `fr-CA` stands in for `fr`.
-
-To play, mpv also needs the [bridge](../bridge/) and an Omniphony that has
-mgth/Omniphony#1131, for the end of a file.
-
-They do not need mgth/mpv#50, which closes a gap in mpv itself: a play that `--length`
-or `--end` bounds could stay stuck at its end. 12 of 383 short plays did on a loaded
-machine, none of 600 later on a calmer one, with units of 1 s and of 0.1 s. A track
-that plays to its own end does not go through that code.
-
-Each patch is under the licence of the files that it changes.
+The [description of the change](https://github.com/mgth/mpv/pull/52) lists the others, such
+as those of playback backwards and of timelines (EDL, ordered chapters), and what was
+checked. All of that was on Linux, into files, with Omniphony `main` of 2026-12-30. With v0.8.0,
+only short files were tried: start to end, a seek, a gap, a damaged last unit. Not tried
+at all: listening, a real audio device, Windows, macOS, a file as long as a film, and one
+read over a network.

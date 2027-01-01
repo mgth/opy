@@ -33,8 +33,9 @@ listen, there are two ways:
 
 - [Omniphony](https://github.com/mgth/Omniphony), with the [bridge](bridge/) of this
   repository;
-- mpv built with the [patches kept here](mpv/README.md), which also needs Omniphony and the
-  bridge. No released version of mpv plays the format.
+- mpv built from the branch [`orender`](https://github.com/mgth/mpv/tree/orender) of a fork,
+  which also needs Omniphony and the bridge: [how to build and use it](mpv/README.md). No
+  released version of mpv plays the format.
 
 ## What works, and what does not
 
@@ -44,7 +45,7 @@ listen, there are two ways:
 | Reading `.opy` files: reference decoder, `opy` program | works; checked with synthetic [vectors](vectors/v1/README.md) and by [fuzzing](fuzz/README.md), whose long runs are older than the last change of the format |
 | Reading Matroska files | works; checked by the tests of the Matroska crate and of the programs. The container is neither fuzzed nor covered by the vectors |
 | Adding a language to a file ([opy-add](add/)) | works |
-| Bridge for Omniphony, patches for mpv | work, to be built by hand |
+| Bridge for Omniphony, [fork of mpv](mpv/README.md) | work, to be built by hand |
 | Curved paths of objects | read, but the encoder does not write them |
 | Loudness | measured for presentations of fixed channels only, not for those with objects |
 | Lossy mode, dynamic range, trims and downmix, MP4, reference renderer | not written |
@@ -82,6 +83,7 @@ Encode those files again from their source.
 - [BITSTREAM.md](BITSTREAM.md): the format itself. This is the text that decides, with the
   normative tables in [tables/](tables/).
 - [MATROSKA.md](MATROSKA.md): the format as a track of a Matroska file.
+- [mpv/README.md](mpv/README.md): how to play such a track in mpv.
 - [IEC61937.md](IEC61937.md): a private encapsulation for a link between two machines.
 - [REQUIREMENTS.md](REQUIREMENTS.md): what the format must do, with the measurements and
   the decisions behind it.
@@ -99,7 +101,6 @@ Encode those files again from their source.
 | [bridge/](bridge/) | plugin that lets Omniphony play the format | GPL-3.0-or-later |
 | [conformance/](conformance/) | writes the test vectors | GPL-3.0-or-later |
 | [fuzz/](fuzz/README.md) | fuzzing of the decoder | GPL-3.0-or-later |
-| [mpv/](mpv/README.md) | patches for mpv | that of each file they change |
 | the documents above, [tables/](tables/README.md), [vectors/](vectors/v1/README.md) | the format | Apache-2.0 |
 
 What another program needs to read and write the format is under Apache-2.0: the documents,

@@ -456,7 +456,8 @@ Tried with mkvmerge 103 and builds of FFmpeg and mpv of December 2026:
   ```
   opy extract film.mka --out film.opy
   ```
-- FFmpeg and mpv say that the codec is unknown and play the other tracks. FFmpeg
+- FFmpeg and mpv say that the codec is unknown and play the other tracks, but for a
+  [fork of mpv](mpv/README.md) that plays this one. FFmpeg
   cannot copy the track to another file, and refuses to begin if told to
   copy everything; the other tracks have to be named.
 
