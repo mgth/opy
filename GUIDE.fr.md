@@ -510,7 +510,9 @@ d'éléments (`uv`), indices (`uv` chacun).
 **Présentation** : nom (`str`), langue (`str`), nombre d'éléments (`uv`), indices de tous les éléments
 qu'elle joue (`uv` chacun), nombre de mesures (`uv`), chacune en genre (`uv`) et valeur (`sv`, 1/100),
 puis `level` (`uv`, 0 à 3, 0 s'il est absent, voir 2.11). Genres : 0 sonie intégrée (LKFS), 1 sonie sur
-le dialogue (LKFS), 2 plage de sonie (LU), 3 crête vraie (dBTP) ; ignorer les autres.
+le dialogue (LKFS), 2 plage de sonie (LU), 3 crête vraie (dBTP), 5 niveau du
+dialogue annoncé par la source (LKFS) : recopié et non mesuré, donc le genre 1 passe avant si les deux
+sont là. Ignorer les autres, 4 compris.
 
 Un élément cité deux fois dans un groupe ou une présentation est invalide. Les langues sont des
 étiquettes BCP 47, ou vides ; un décodeur n'en refuse jamais une mal formée.

@@ -210,7 +210,8 @@ fn print_programme(programme: &Programme, out: &mut StdoutLock) -> io::Result<()
                 0 => ("loudness", "LKFS"),
                 1 => ("loudness of the dialogue", "LKFS"),
                 2 => ("loudness range", "LU"),
-                _ => ("true peak", "dBTP"),
+                3 => ("true peak", "dBTP"),
+                _ => ("level stated by the source", "LKFS"),
             };
             let value = measurement.value as f64 / 100.0;
             writeln!(out, "  {name:27}{value:.2} {unit}")?;

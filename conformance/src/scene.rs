@@ -1033,6 +1033,26 @@ fn programmes() -> Vec<Accepted> {
         "Every field of PROGRAMME, and bytes after the known fields of its structures.",
     ));
 
+    // Presentations with objects may have the level that their source states.
+    let mut programme = objects(vec![ROOM], &[0, 0]);
+    let stated = |name, elements, measurements| Presentation {
+        name,
+        language: "",
+        elements,
+        measurements,
+        level: 0,
+    };
+    programme.presentations = vec![
+        stated("stated", vec![0, 1], vec![measured(5, -2700)]),
+        stated("measured too", vec![0], vec![measured(5, -3100), measured(1, -2450)]),
+        stated("neither", vec![1], vec![]),
+    ];
+    out.push(film(programme, &[]).vector(
+        "programme-source-level",
+        &["6.3-presentations", "6.3-source-level"],
+        "The dialogue level that the source states, alone and beside a measured one.",
+    ));
+
     // Labels 0 to 31, 255 and 256; those that are not listed are read as
     // 255. A role and a kind of measurement of a later version.
     let label = |label| Element { kind: Kind::Channel { label, pose: None }, grid: 0, name: "" };

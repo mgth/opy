@@ -294,7 +294,8 @@ Some things differ from reading a whole file:
   are converted, and a polar ramp, which is an arc, becomes straight pieces of
   256 samples.
 - Groups with a role become channel tags, and the dialogue-gated loudness of
-  the presentation the dialogue level.
+  the presentation the dialogue level. Without that measurement, it is the level stated by
+  the source (kind 5).
 
 ## What `bridge_api` 0.6 cannot say
 

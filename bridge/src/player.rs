@@ -488,12 +488,17 @@ impl Output {
                 });
             }
         }
+        // What was measured goes before what the source states.
         const DIALOGUE_GATED: u64 = 1;
+        const STATED_BY_THE_SOURCE: u64 = 5;
         self.dialogue_level = choice
             .among(programme)
             .or(Some(0))
             .and_then(|index| programme.presentations.get(index))
-            .and_then(|p| p.measurements.iter().find(|m| m.kind == DIALOGUE_GATED))
+            .and_then(|p| {
+                let find = |kind| p.measurements.iter().find(|m| m.kind == kind);
+                find(DIALOGUE_GATED).or_else(|| find(STATED_BY_THE_SOURCE))
+            })
             .map(|m| (m.value as f64 / 100.0).round().clamp(-127.0, 0.0) as i8)
             .into();
         Ok(())

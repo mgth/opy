@@ -926,6 +926,27 @@ fn a_presentation_is_chosen_from_outside() {
     stream.choose_presentation(Choice::parse("fr").unwrap());
 }
 
+/// The level stated by the source is that of the dialogue, unless that was measured.
+#[test]
+fn the_level_stated_by_the_source() {
+    for (measurements, expected) in [
+        (&[(5, -2740)][..], Some(-27)),
+        (&[(5, -3100), (1, -2450)], Some(-25)),
+        (&[(0, -1800), (4, -2000)], None),
+    ] {
+        let mut presentation = vec![0, 0, 1, 0, measurements.len() as u8];
+        for &(kind, value) in measurements {
+            presentation.push(kind);
+            put_sv(&mut presentation, value);
+        }
+        let programme = programme(&[&[1, 0, 0]], &[], &[presentation]);
+        let sound = unit(0, 0, 480, 0, &[audio(0, &[])]);
+        let file = file(&head_payload(0, 480, 64, 480, 1), &[block(2, &programme), sound]);
+        let frames = play_by(&mut new_bridge(true), &file, file.len());
+        assert_eq!(frames[0].dialogue_level.into_option(), expected, "{measurements:?}");
+    }
+}
+
 #[test]
 fn elements_are_what_the_programme_says() {
     use RChannelLabel::*;

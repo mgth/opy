@@ -4,6 +4,7 @@
 //! The PROGRAMME block (section 6): what the elements are, what their metadata
 //! codes are worth, and which of them play together.
 
+use std::collections::HashSet;
 use std::ops::Range;
 
 use language_tags::{LanguageTag, ValidationError};
@@ -125,7 +126,7 @@ impl Group {
     }
 }
 
-/// What a [`Measurement`] measures (LD-1), with its code in 6.3.
+/// What a [`Measurement`] is about (LD-1), with its code in 6.3.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Measure {
     /// Integrated loudness, in LKFS.
@@ -136,6 +137,8 @@ pub enum Measure {
     Range = 2,
     /// In dBTP.
     TruePeak = 3,
+    /// The dialogue level that the source states, in LKFS: copied, not measured (LD-1a).
+    Stated = 5,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -157,6 +160,13 @@ pub struct Presentation {
     /// The level that it claims for itself (section 10), or 0 for none. The encoder
     /// finds it, whatever is given here.
     pub level: u8,
+}
+
+impl Presentation {
+    fn state(&mut self, value: i64) {
+        let kind = Measure::Stated;
+        self.measurements.push(Measurement { kind, value });
+    }
 }
 
 /// What some elements were made from (6.4).
@@ -261,7 +271,9 @@ impl Programme {
             check_list(&presentation.elements, elements)
                 .and_then(|()| check_language(&presentation.language))
                 .map_err(|e| format!("presentation {i}: {e}"))?;
-            if !presentation.measurements.is_empty() && !self.measurable(&presentation.elements) {
+            let mut kinds = presentation.measurements.iter().map(|m| m.kind);
+            if kinds.any(|kind| kind != Measure::Stated) && !self.measurable(&presentation.elements)
+            {
                 return Err(format!(
                     "presentation {i}: measured, but not made only of channels whose place is \
                      known"
@@ -282,6 +294,47 @@ impl Programme {
             }
         }
         Ok(())
+    }
+
+    /// Gives the presentations the dialogue level that their source states (6.3), in
+    /// 1/100 LKFS: the level at the index of a source is that of the source. One gets
+    /// it if it plays all the elements of that source and no other, and if no other such
+    /// source states another level. A programme without presentations, but with
+    /// one source, gets one that plays everything.
+    pub fn state_source_levels(&mut self, levels: &[Option<i64>]) {
+        if self.presentations.is_empty() {
+            if let ([_], [Some(level)]) = (&self.sources[..], levels) {
+                self.state_level(*level);
+            }
+            return;
+        }
+        let members = |elements: &[u8]| -> HashSet<u8> { elements.iter().copied().collect() };
+        for presentation in &mut self.presentations {
+            let played = members(&presentation.elements);
+            let mut stated = (self.sources.iter().zip(levels))
+                .filter(|(source, _)| members(&source.elements) == played)
+                .filter_map(|(_, level)| *level);
+            if let Some(level) = stated.next().filter(|level| stated.all(|l| l == *level)) {
+                presentation.state(level);
+            }
+        }
+    }
+
+    /// The same level for every presentation, or for one that plays everything if
+    /// there is none.
+    pub fn state_level(&mut self, level: i64) {
+        if self.presentations.is_empty() {
+            self.presentations.push(Presentation {
+                name: String::new(),
+                language: String::new(),
+                elements: (0..=u8::MAX).take(self.elements.len()).collect(),
+                measurements: vec![],
+                level: 0,
+            });
+        }
+        for presentation in &mut self.presentations {
+            presentation.state(level);
+        }
     }
 
     /// Whether a presentation of these elements can be measured (6.3): there are
@@ -688,6 +741,7 @@ fn measurements(reader: &mut Reader, budget: &mut Budget) -> Result<Vec<Measurem
             1 => Some(Measure::Dialogue),
             2 => Some(Measure::Range),
             3 => Some(Measure::TruePeak),
+            5 => Some(Measure::Stated),
             _ => None,
         };
         let value = reader.sv()?;

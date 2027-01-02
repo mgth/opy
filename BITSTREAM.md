@@ -19,6 +19,7 @@ player may go on after damage, under the rules of section 11.
 | Audio (section 5) | implemented in the encoder, with a decoder that checks what it writes, and in the reference decoder; both agree on the test vectors and on fuzzed streams, and share their tables. A third decoder, written from this text alone, gives the samples of every accepted vector. The two parts and 5.7 are of 2026-12-25 (B-13): the trial codec has the residuals of before |
 | Motion and curves (sections 7 and 8) | read by the reference decoder; motion written by the [encoder](encoder/), curves only by test programs: the tests of the decoder and the generator of the test vectors |
 | Programme description, source data (sections 6 and 9) | read by the reference decoder; written by the encoder, with measurements for the presentations of fixed channels |
+| The dialogue level stated by the source (6.3, kind 5), decided on 2027-01-02 | written by the encoder; given by the reference decoder; handed over by the bridge; a test vector |
 | DIGEST (5.8), decided on 2026-12-25 | written by the encoder, compared by the reference decoder, kept by the program that joins versions; test vectors |
 | The `level` of a presentation (6.3, section 10), decided on 2026-12-25 | written by the encoder and by the program that joins versions; a decoder can go by it, as the reference decoder does if asked for a presentation; test vectors. The bridge goes by the level of HEAD alone |
 
@@ -622,7 +623,8 @@ A presentation (LA-2): name (`str`), language (`str`, see below), number of
 elements (`uv`) and their indices (`uv` each; every element it plays), number
 of measurements (`uv`), then each measurement as kind (`uv`) and value (`sv`, 1/100): 0 integrated loudness
 (LKFS), 1 dialogue-gated loudness (LKFS), 2 loudness range (LU), 3 true peak
-(dBTP) (LD-1). Other kinds are ignored. Then its `level` (`uv`, 0 to 3; others invalid):
+(dBTP) (LD-1), 5 dialogue level stated by the source (LKFS, see below). Other kinds are ignored, 4
+included: the test vectors use it as an unknown one. Then its `level` (`uv`, 0 to 3; others invalid):
 the level that it claims for itself (section 10), 0 for none. A presentation that ends
 before this field claims none. The first presentation is the default
 one. Without any, a player plays every element.
@@ -648,7 +650,8 @@ the signals of the loudspeakers, so a file must say what these are:
   presentation is not measured. The true peak is the highest of all channels, LFE
   and LFE2 included.
 - **Any other presentation** has to be rendered first, and the layout is not
-  decided (O-11). Until then an encoder writes no measurement for it.
+  decided (O-11). Until then an encoder measures nothing for it: it writes none of the
+  kinds 0 to 3.
 
 Boundary n, from 0, is sample `floor((n * rate + 5) / 10)`: every 100 ms, at the
 nearest sample. A block of BS.1770-5 goes from a boundary to the fourth one after it,
@@ -667,6 +670,21 @@ meter may not find them again exactly.
 
 A measurement that does not exist, such as the loudness of silence or the range of
 less than three seconds without that silence, is left out.
+
+**What the source states.** Kind 5 is no measurement. It is a number copied from the
+source: the level that the source gives for its dialogue, such as the dialogue
+normalisation of a home format. It may be wrong, or a default value that nobody chose.
+
+- An encoder writes it as the source states it, and MUST NOT put there what it
+  measured. Any presentation may have it, with objects or not, if it plays all the
+  elements of that source and no other element: the number says nothing of another mix.
+  If the source changes it on the way, the first one counts. A source that states none gives none.
+- A program that changes what a presentation plays leaves it out. One that joins two
+  streams keeps it only if both state the same.
+- Decoding never applies it. A player that brings dialogue to a common level goes by kind 1
+  if the presentation has it, since that was measured on what it plays, and by kind 5 otherwise.
+- A decoder that does not know it ignores it, and gives the same samples. A
+  player then plays the presentation at its own level, as one that states nothing.
 
 ### 6.4 Sources
 

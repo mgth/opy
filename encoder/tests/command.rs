@@ -613,6 +613,36 @@ fn metadata_on_the_command_line() {
     }
 }
 
+#[test]
+fn dialogue_levels_that_are_refused() {
+    let folder = folder("dialogue-level");
+    std::fs::write(folder.join("in.wav"), plain(&tones(2, 500))).unwrap();
+    for (level, reason) in [
+        ("3", "from -127 to 0"),
+        ("-128", "from -127 to 0"),
+        ("NaN", "from -127 to 0"),
+        ("loud", "not a valid number"),
+        // These channels may be anything.
+        ("-27", "describe them"),
+    ] {
+        let options = ["--dialogue-level", level, "-o", "out.opy", "in.wav"];
+        let output = run(&folder, &options);
+        assert!(!output.status.success());
+        let message = String::from_utf8(output.stderr).unwrap();
+        assert!(message.contains(reason), "{message}");
+    }
+    for level in ["\"-27\"", "1", "-127.5"] {
+        let header = format!(
+            r#"{{"format":"harletty-object-metadata-payloads","version":1,"codec":"x","sample_rate":48000,"dialogue_level":{level}}}"#
+        );
+        std::fs::write(folder.join("in.jsonl"), header).unwrap();
+        let options = ["--metadata", "in.jsonl", "-o", "out.opy", "in.wav"];
+        let output = run(&folder, &options);
+        let message = String::from_utf8(output.stderr).unwrap();
+        assert!(message.contains("in.jsonl: dialogue_level"), "{message}");
+    }
+}
+
 /// `--cut-at` and `--level`, and a header completed at the end.
 #[test]
 fn units_and_level_on_the_command_line() {

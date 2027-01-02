@@ -120,6 +120,7 @@ pub const RULES: &[Rule] = &[
     rule("6.3-language", "a language is given as written, even if it is no BCP 47 tag"),
     rule("6.3-groups", "groups and their gains"),
     rule("6.3-presentations", "presentations and their measurements"),
+    rule("6.3-source-level", "the level stated by the source is given beside the measurements"),
     rule("6.3-level", "`level` is 0 to 3; a presentation that ends before it claims none"),
     rule("6.3-members", "element indices are below M, each at most once"),
     rule("6.3-unknown", "unknown roles are read as 0, unknown measurements ignored"),

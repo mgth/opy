@@ -53,6 +53,8 @@ const BED_LABELS: [u64; 17] = [0, 1, 2, 3, 4, 5, 14, 15, 6, 7, 8, 9, 10, 11, 20,
 pub struct Payloads {
     pub codec: String,
     pub sample_rate: u32,
+    /// The level that the source states for its dialogue, in 1/100 LKFS.
+    pub dialogue_level: Option<i64>,
     /// The sample its offsets count from, and its bytes.
     pub payloads: Vec<(u64, Vec<u8>)>,
 }
@@ -95,6 +97,15 @@ impl Payloads {
         let codec = block::owned(codec).map_err(|_| OUT_OF_MEMORY)?;
         let sample_rate = header["sample_rate"].as_u64();
         let sample_rate = sample_rate.and_then(|r| u32::try_from(r).ok());
+        let dialogue_level = match &header["dialogue_level"] {
+            Value::Null => None,
+            stated => Some(
+                stated
+                    .as_f64()
+                    .and_then(dialogue_level)
+                    .ok_or("dialogue_level in the header is not a level from -127 to 0")?,
+            ),
+        };
         drop(header);
         let mut payloads = Vec::new();
         while let Some((number, line)) = next()? {
@@ -113,6 +124,7 @@ impl Payloads {
         Ok(Payloads {
             codec,
             sample_rate: sample_rate.ok_or("no sample rate in the header")?,
+            dialogue_level,
             payloads,
         })
     }
@@ -121,6 +133,13 @@ impl Payloads {
 const TOO_MUCH: &str = "the metadata of the file needs more memory than is accepted; \
                         split the file";
 const OUT_OF_MEMORY: &str = "out of memory for the metadata";
+
+/// A dialogue level in 1/100 LKFS, if it can be one: from -127 to 0.
+pub fn dialogue_level(level: f64) -> Option<i64> {
+    (-127. ..=0.)
+        .contains(&level)
+        .then(|| (100. * level).round() as i64)
+}
 
 /// One payload of `length` bytes held, in a list up to twice as long as needed.
 fn charge_payload(budget: &mut Budget, length: usize) -> Result<(), &'static str> {

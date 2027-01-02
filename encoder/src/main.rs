@@ -15,7 +15,7 @@ use opy_encoder::encoder::{
     check_source, encode_to, CrossSettings, Error, Groups, Profile, Report, Settings,
 };
 use opy_encoder::loudness::Meters;
-use opy_encoder::object_metadata::{Described, Input, Payloads};
+use opy_encoder::object_metadata::{dialogue_level, Described, Input, Payloads};
 use opy_encoder::output::{early_start, is_matroska, unit_size, Matroska, Output};
 use opy_encoder::partial::Partial;
 use opy_encoder::pipeline::MAX_THREADS;
@@ -42,6 +42,9 @@ one element, in the order given.
                            describes
   --programme FILE         names, labels, groups, presentations and picture rate,
                            in JSON; see the README of the encoder
+  --dialogue-level DB      level that the source states for its dialogue, such as
+                           -27, for every presentation (default: what the
+                           metadata says, if it does)
   -f, --force              replace OUTPUT if it exists
   --profile NAME           simple (default), medium or full: smaller files, more
                            work for the decoder
@@ -74,6 +77,8 @@ struct Arguments {
     /// With the number of input files named before each.
     metadata: Vec<(PathBuf, usize)>,
     programme: Option<PathBuf>,
+    /// In 1/100 LKFS.
+    dialogue_level: Option<i64>,
     force: bool,
     near_lossless: bool,
     settings: Settings,
@@ -85,6 +90,7 @@ fn parse(mut words: impl Iterator<Item = std::ffi::OsString>) -> Result<Option<A
     let mut output = None;
     let mut metadata = vec![];
     let mut programme = None;
+    let mut level = None;
     let mut force = false;
     let mut near_lossless = false;
     let mut without_cross = false;
@@ -124,6 +130,10 @@ fn parse(mut words: impl Iterator<Item = std::ffi::OsString>) -> Result<Option<A
                 metadata.push((file, inputs.len()));
             }
             "--programme" => programme = Some(PathBuf::from(value()?)),
+            "--dialogue-level" => {
+                let stated = dialogue_level(number(&option, &text()?)?);
+                level = Some(stated.ok_or("--dialogue-level must be from -127 to 0")?);
+            }
             "--profile" => {
                 settings.profile = match text()?.as_str() {
                     "simple" => Profile::Simple,
@@ -206,6 +216,7 @@ fn parse(mut words: impl Iterator<Item = std::ffi::OsString>) -> Result<Option<A
         output,
         metadata,
         programme,
+        dialogue_level: level,
         force,
         near_lossless,
         settings,
@@ -293,6 +304,13 @@ fn prepare(
                     .into(),
             )
         }
+        _ if arguments.dialogue_level.is_some() => {
+            return Err(
+                "--dialogue-level is that of a mix, and nothing says what these elements \
+                 are: describe them with --programme or --metadata"
+                    .into(),
+            )
+        }
         _ => {
             return Ok(Prepared {
                 scene: None,
@@ -315,6 +333,13 @@ fn prepare(
     )
     .map_err(refused)?;
     meters.finish(&mut programme).map_err(refused)?;
+    match arguments.dialogue_level {
+        Some(level) => programme.state_level(level),
+        None => {
+            let levels: Vec<_> = payloads.iter().map(|p| p.dialogue_level).collect();
+            programme.state_source_levels(&levels);
+        }
+    }
     if !stored.apart.is_empty() {
         complain(format_args!(
             "elements {:?} of the input are the same, two by two, but not in the same \

@@ -92,11 +92,12 @@ pub struct Group<'a> {
     pub elements: Vec<u8>,
 }
 
-/// A measurement of a presentation (6.3).
+/// A measurement of a presentation, or the level that its source states (6.3).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Measurement {
     /// 0 integrated loudness, 1 dialogue-gated loudness, 2 loudness range,
-    /// 3 true peak. Others are to be ignored.
+    /// 3 true peak, 5 dialogue level stated by the source, which is no measurement.
+    /// Others are to be ignored, 4 included.
     pub kind: u64,
     /// In 1/100 of LKFS, LU or dBTP.
     pub value: i64,
@@ -285,7 +286,7 @@ fn presentation<'a>(fields: &mut Fields<'a>, count: usize) -> Result<Presentatio
     let mut measurements = Vec::new();
     for _ in 0..fields.uv()? {
         let measurement = Measurement { kind: fields.uv()?, value: fields.sv()? };
-        if measurement.kind <= 3 {
+        if matches!(measurement.kind, 0..=3 | 5) {
             push(&mut measurements, measurement)?;
         }
     }

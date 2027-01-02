@@ -68,7 +68,8 @@ Written by `conformance/`: do not edit. Each rule of [BITSTREAM.md](../../BITSTR
 | 6.2-ambisonic | component numbers and normalisations | programme-full | programme-component-low, programme-component-high, programme-order-huge, programme-norm |  |
 | 6.3-language | a language is given as written, even if it is no BCP 47 tag | programme-full |  |  |
 | 6.3-groups | groups and their gains | programme-full | programme-group-gains |  |
-| 6.3-presentations | presentations and their measurements | programme-full, presentation-levels |  |  |
+| 6.3-presentations | presentations and their measurements | programme-full, programme-source-level, presentation-levels |  |  |
+| 6.3-source-level | the level stated by the source is given beside the measurements | programme-source-level |  |  |
 | 6.3-level | `level` is 0 to 3; a presentation that ends before it claims none | programme-full, programme-unknown | programme-presentation-level |  |
 | 6.3-members | element indices are below M, each at most once |  | programme-group-element, programme-group-element-twice, programme-presentation-element, programme-presentation-element-twice |  |
 | 6.3-unknown | unknown roles are read as 0, unknown measurements ignored | programme-unknown |  |  |

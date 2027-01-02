@@ -494,7 +494,8 @@ elements (`uv`), indices (`uv` each).
 every element that it plays (`uv` each), number of measurements (`uv`), each as kind (`uv`)
 and value (`sv`, 1/100), then `level` (`uv`, 0 to 3, 0 if absent, see 2.11). Kinds:
 0 integrated loudness (LKFS), 1 dialogue-gated loudness (LKFS), 2 loudness range (LU),
-3 true peak (dBTP); ignore others.
+3 true peak (dBTP), 5 dialogue level stated by the source (LKFS): copied, not measured, so
+kind 1 goes first if both are there. Ignore others, 4 included.
 
 An element listed twice in a group or a presentation is invalid. Languages are BCP 47 tags,
 or empty; a decoder never refuses a malformed one.

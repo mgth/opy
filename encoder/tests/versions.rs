@@ -581,3 +581,80 @@ fn versions_that_do_not_fit() {
         assert!(!folder.join("out.opy").exists());
     }
 }
+
+/// Writes in the header of `name`.jsonl the dialogue level of the source, as it is given.
+fn state(folder: &Path, name: &str, level: &str) {
+    let path = folder.join(format!("{name}.jsonl"));
+    let text = std::fs::read_to_string(&path).unwrap();
+    let header = format!("\"sample_rate\":48000,\"dialogue_level\":{level}}}");
+    std::fs::write(path, text.replacen("\"sample_rate\":48000}", &header, 1)).unwrap();
+}
+
+/// The measurements of every presentation.
+fn stated(file: &[u8]) -> Vec<Vec<(u64, i64)>> {
+    let programme = Reader::open(file).unwrap().programme().unwrap().unwrap();
+    let all = programme.presentations.iter();
+    all.map(|p| p.measurements.iter().map(|m| (m.kind, m.value)).collect())
+        .collect()
+}
+
+/// A presentation has the level of the source that it plays whole, and nothing else.
+#[test]
+fn dialogue_levels_of_two_sources() {
+    let folder = folder("dialogue-levels");
+    two_versions(&folder);
+    state(&folder, "fr", "-27");
+    state(&folder, "en", "-31.5");
+    // The elements stored once are numbered anew: the levels must follow.
+    let description = r#"{"presentations": [
+        {"name": "Français", "elements": [0, 1, 2]},
+        {"name": "English", "elements": [3, 4, 5, 6]},
+        {"name": "part", "elements": [0, 1]},
+        {"name": "more", "elements": [0, 1, 2, 6]}
+    ]}"#;
+    std::fs::write(folder.join("programme.json"), description).unwrap();
+    let given = ["--programme", "programme.json"];
+    let files = [
+        "--metadata",
+        "fr.jsonl",
+        "fr.wav",
+        "--metadata",
+        "en.jsonl",
+        "en.wav",
+    ];
+    let (_, file) = encoded(&folder, &[&given[..], &files].concat());
+    let expected = [vec![(5, -2700)], vec![(5, -3150)], vec![], vec![]];
+    assert_eq!(stated(&file), expected);
+    // By hand, for all of them.
+    let by_hand = ["--dialogue-level", "-24"];
+    let (_, file) = encoded(&folder, &[&given[..], &by_hand, &files].concat());
+    assert_eq!(stated(&file), vec![vec![(5, -2400)]; 4]);
+}
+
+/// Without any presentation, one is made to hold the level, and only then.
+#[test]
+fn dialogue_level_without_a_presentation() {
+    let folder = folder("dialogue-level");
+    two_versions(&folder);
+    let files = ["--metadata", "fr.jsonl", "fr.wav"];
+    let (_, before) = encoded(&folder, &files);
+    assert_eq!(stated(&before), Vec::<Vec<_>>::new());
+    state(&folder, "fr", "null");
+    assert_eq!(encoded(&folder, &files).1, before);
+    let (_, by_hand) = encoded(
+        &folder,
+        &[&["--dialogue-level", "-27"], &files[..]].concat(),
+    );
+    assert_eq!(stated(&by_hand), [[(5, -2700)]]);
+    two_versions(&folder);
+    state(&folder, "fr", "-27");
+    assert_eq!(encoded(&folder, &files).1, by_hand);
+    let programme = Reader::open(&by_hand).unwrap().programme().unwrap();
+    let presentation = &programme.unwrap().presentations[0];
+    assert_eq!(
+        (presentation.name, &presentation.elements[..]),
+        ("", &[0, 1, 2][..])
+    );
+    assert_eq!(motion(&by_hand, 1), motion(&before, 1));
+    assert_eq!(played(&by_hand, &[0, 1, 2]), played(&before, &[0, 1, 2]));
+}

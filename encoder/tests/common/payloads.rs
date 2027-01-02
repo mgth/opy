@@ -158,6 +158,7 @@ pub fn stream(payloads: Vec<(u64, Vec<u8>)>) -> Payloads {
     Payloads {
         codec: "some format".into(),
         sample_rate: 48_000,
+        dialogue_level: None,
         payloads,
     }
 }

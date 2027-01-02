@@ -19,7 +19,7 @@ use run::run;
 use opy_decoder::Reader;
 use opy_encoder::block::{put_str, put_uv, SOURCE};
 use opy_encoder::encoder::Profile;
-use opy_encoder::programme::Role;
+use opy_encoder::programme::{Measure, Measurement, Role};
 
 /// Elements, coding groups and level of a file.
 fn head(file: &[u8]) -> (usize, usize, u8) {
@@ -249,6 +249,29 @@ fn measurements_stay_with_their_presentation() {
     write(dir.join("b.opy"), &files[1]).unwrap();
     run(&dir, &["-o", "out.opy", "a.opy", "b.opy"]).unwrap();
     assert!(versions(&read(dir.join("out.opy")).unwrap()) == expected);
+}
+
+/// So does the level that each source states, here beside objects.
+#[test]
+fn stated_levels_stay_with_their_presentation() {
+    let dir = folder("stated_levels");
+    let mut expected = vec![];
+    for (language, name, value) in [("fr", "a.opy", -2700), ("en", "b.opy", -3100)] {
+        let mut film = film(language, 4, 2);
+        let kind = Measure::Stated;
+        film.programme.presentations[0].measurements = vec![Measurement { kind, value }];
+        let file = film.stream();
+        expected.extend(versions(&file));
+        write(dir.join(name), file).unwrap();
+    }
+    run(&dir, &["-o", "out.opy", "a.opy", "b.opy"]).unwrap();
+    let found = versions(&read(dir.join("out.opy")).unwrap());
+    let values = found.iter().map(|v| v.measurements[0]);
+    assert_eq!(
+        values.map(|m| (m.kind, m.value)).collect::<Vec<_>>(),
+        [(5, -2700), (5, -3100)]
+    );
+    assert!(found == expected);
 }
 
 /// Each file has its version, and the film without voices: that one is stored once, also

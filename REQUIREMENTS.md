@@ -408,6 +408,8 @@ Three lessons paid for in measurements:
   loudness range and true peak are carried per presentation. A presentation
   made only of fixed channels is measured on these channels, without a
   renderer. The others wait for O-11.
+- **LD-1a** A presentation may also carry the dialogue level that its source states, as
+  a copied number, apart from what was measured.
 - **LD-2** Dynamic range control is metadata. Decoding never applies it:
   the decoder outputs every element untouched, in both coding modes. A
   renderer applies it, and only when the listener or the player asks for a
@@ -569,6 +571,7 @@ Three lessons paid for in measurements:
 | 2026-12-28 | The specification, its tables and the conformance vectors are under Apache-2.0, like the reference decoder (OP-1). Decided by the maintainer. |
 | 2026-12-28 | The figures of the three levels stay provisional in version 1: no embedded device has been measured (B-1). Other figures come as a level 4, which does not raise the number of the format, or with a version 2 (PL-4; BITSTREAM.md, sections 2 and 10). |
 | 2026-12-28 | Publication without a review by a lawyer. Prediction between elements stays on by default in the encoder, and the notice of OP-5 stays in view with the way to turn it off. What waits for a legal review (OP-2a) stays out of the format. Decided by the maintainer. |
+| 2027-01-02 | The dialogue level that a source states is carried per presentation (LD-1a), under a kind of its own, so that a copied number never passes for a measurement. A measured dialogue loudness goes before it. The version stays 1: decoders of before ignore it. Decided by the maintainer. |
 
 ## 15. Open points
 

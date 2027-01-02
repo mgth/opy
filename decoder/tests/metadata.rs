@@ -648,6 +648,27 @@ fn programme_fields() {
     assert_eq!(programme.sources[1..], [expected]);
 }
 
+/// The level that the source states is given beside the measurements, and an unknown
+/// kind is not.
+#[test]
+fn the_level_stated_by_the_source() {
+    let mut bytes = uvs(&[0, 0, 0, 0, 1]);
+    bytes.extend(sized(&grid_bytes(&ROOM)));
+    bytes.extend(sized(&[1, 0, 0]));
+    bytes.extend([0, 1]);
+    let mut presentation = vec![0, 0, 1, 0, 4];
+    for (kind, value) in [(5, -2700), (4, 7), (1, -2450), (6, 8)] {
+        presentation.push(kind);
+        put_sv(&mut presentation, value);
+    }
+    bytes.extend(sized(&presentation));
+    bytes.push(0);
+    let programme = Programme::parse(&bytes, &head(1)).unwrap();
+    let found = &programme.presentations[0].measurements;
+    let found: Vec<_> = found.iter().map(|m| (m.kind, m.value)).collect();
+    assert_eq!(found, [(5, -2700), (1, -2450)]);
+}
+
 /// A presentation that ends before `level` claims none.
 #[test]
 fn the_level_of_a_presentation() {

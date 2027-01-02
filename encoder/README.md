@@ -29,6 +29,7 @@ No lawyer has read this notice, nor reviewed the format. Prediction between elem
 | PROGRAMME, MOTION, SOURCE (sections 6, 7 and 9) | done, from the object audio metadata of ETSI TS 103 420 |
 | Names, groups, presentations, picture clock (section 6) | done, from a description that the user writes |
 | Loudness of the presentations (section 6) | done for the presentations of fixed channels; the others wait for O-11 |
+| Dialogue level stated by the source (section 6) | done, from the metadata of the source or an option |
 | CURVES (section 8) | not written: a source ramp never becomes a curve |
 
 ## Use
@@ -179,6 +180,14 @@ reads the input once more. A labelled programme without any presentation gets on
 that plays everything, without a name, to hold its measurements. Presentations with
 objects are not measured yet: that takes a renderer (O-11). Nor is the loudness of the
 dialogue, which takes a detector of speech.
+
+**Dialogue level of the source.** Many home formats state the level of their dialogue, and
+players use it to play all films at the same level. It is copied as such, never
+measured (section 6.3). If the header of the `--metadata` file has a `dialogue_level`,
+in LKFS, the presentations that play all the elements of that source and nothing else
+get it. `--dialogue-level -27` gives it by hand, to every presentation, in place of what the
+metadata says. Where there is no presentation, one that plays everything is made, without a
+name, to hold it.
 
 ## Near-lossless
 

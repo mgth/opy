@@ -47,7 +47,7 @@ listen, there are two ways:
 | Adding a language to a file ([opy-add](add/)) | works |
 | Bridge for Omniphony, [fork of mpv](mpv/README.md) | work, to be built by hand |
 | Curved paths of objects | read, but the encoder does not write them |
-| Loudness | measured for presentations of fixed channels only, not for those with objects |
+| Loudness | measured for presentations of fixed channels only, not for those with objects; these can have the dialogue level that their source states |
 | Lossy mode, dynamic range, trims and downmix, MP4, reference renderer | not written |
 | `--near-lossless` | works, but **no listening test has been made** |
 | [Link between two machines](IEC61937.md) | tested in memory and on files, never on a real link |
