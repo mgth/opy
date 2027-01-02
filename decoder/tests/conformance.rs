@@ -6,11 +6,11 @@
 
 mod common;
 
-use common::dump::{points_of, Output, Recovered};
+use common::dump::{points_of, sequences, Output, Recovered};
 use common::*;
 use opy_decoder::{
-    BlockType, Decoder, Error, Limits, Piece, Programme, Reader, Recovery, Source, Track, Unit,
-    Values,
+    BlockType, Decoder, Error, GainScale, Gains, Limits, Piece, Programme, Reader, Recovery,
+    Source, Track, Unit, Values,
 };
 use std::path::{Path, PathBuf};
 
@@ -93,6 +93,53 @@ fn play<'a>(unit: &Unit<'a>, reader: &Reader, programme: &Programme, curved: boo
         .collect()
 }
 
+/// The gain of a sequence (section 9a), at every sample.
+#[derive(Default)]
+struct Heard {
+    /// First sample of the ramp, its length, the gains from which and to which it goes.
+    way: (usize, u32, f64, f64),
+    values: Vec<f64>,
+}
+
+impl Heard {
+    fn play(&mut self, count: usize) {
+        for _ in 0..count {
+            let (begin, ramp, from, to) = self.way;
+            let (done, ramp) = ((self.values.len() + 1 - begin) as f64, f64::from(ramp));
+            self.values.push(if done < ramp { from + (to - from) * done / ramp } else { to });
+        }
+    }
+
+    /// Follows a unit, which says all that there is to know.
+    fn unit(&mut self, gains: Option<Gains>, count: usize) {
+        let start = self.values.len();
+        let Some(gains) = gains else {
+            self.way = (start, 0, 1.0, 1.0);
+            return self.play(count);
+        };
+        let factor = |code: i64| match gains.scale {
+            GainScale::Octaves(per) => (code as f64 / f64::from(per)).exp2(),
+            GainScale::Decibels(per) => 10f64.powf(code as f64 / f64::from(per) / 20.0),
+            GainScale::Factors(per) => code as f64 / f64::from(per),
+        };
+        let to = factor(gains.code);
+        let [ramp, elapsed, from] = gains.ramping.unwrap_or_default();
+        let from = from as f64 / f64::from(1 << 24);
+        // The ramp may have begun before the file.
+        let share = (to - from) / ramp.max(1) as f64;
+        self.way = (start, (ramp - elapsed) as u32, from + share * elapsed as f64, to);
+        for event in gains.events() {
+            self.play(start + event.time - self.values.len());
+            // That of the sample before, if need be from the unit before.
+            let (begin, ramp, from, to) = self.way;
+            let before = (self.values.len() - begin) as f64 / f64::from(ramp.max(1));
+            let now = if before < 1.0 && ramp > 0 { from + (to - from) * before } else { to };
+            self.way = (self.values.len(), event.ramp, now, factor(event.code));
+        }
+        self.play(start + count - self.values.len());
+    }
+}
+
 /// By element, then by sample.
 type Tracks = Vec<Vec<Values>>;
 
@@ -116,6 +163,8 @@ fn output(file: &[u8]) -> Output<'_> {
     };
     let (mut base, mut curves) = (vec![Vec::new(); elements], vec![Vec::new(); elements]);
     let mut curved = false;
+    let numbers = programme.as_ref().map(sequences).unwrap_or_default();
+    let mut heard: Vec<_> = numbers.iter().map(|&n| (n, Heard::default())).collect();
     for index in 0..count {
         reader.seek(index).unwrap();
         let unit = reader.next_unit().unwrap().unwrap();
@@ -129,6 +178,11 @@ fn output(file: &[u8]) -> Output<'_> {
         );
         out.sources
             .extend(unit.sources(programme.as_ref()).map(|source| (Some(index), source.unwrap())));
+        for (sequence, heard) in &mut heard {
+            let gains = unit.gains(*sequence).unwrap();
+            out.gains.extend(gains.clone().map(|gains| (index, *sequence, gains.into())));
+            heard.unit(gains, unit.count);
+        }
         let Some(programme) = &programme else { continue };
         let motion = unit.motion(Some(programme)).unwrap().unwrap();
         for element in 0..elements {
@@ -144,6 +198,7 @@ fn output(file: &[u8]) -> Output<'_> {
         out.curves = curved.then_some(curves);
     }
     out.programme = programme;
+    out.heard = heard.into_iter().map(|(n, heard)| (n, heard.values)).collect();
     out
 }
 
@@ -186,7 +241,7 @@ fn accepted_streams_in_one_go_and_by_element() {
         assert!(!damaged && found.samples == all, "{name}");
         assert!(found.lost.iter().flatten().all(|lost| !lost), "{name}");
         let whole = output(&file);
-        assert!(all == whole.samples, "{name}");
+        assert!(all == whole.samples && found.heard == whole.heard, "{name}");
         // The motion too: each unit states it again.
         for (found, whole) in [
             (&found.base, &whole.base),
@@ -276,6 +331,9 @@ fn first_defect(file: &[u8], reads: &str) -> (usize, Result<(), Error>) {
             if reads == "motion" || presentation {
                 unit.motion(programme.as_ref())?;
             }
+            if reads == "gains" {
+                unit.gains(0)?;
+            }
             if reads == "curves" || presentation {
                 unit.curves(reader.head())?;
             }
@@ -307,10 +365,20 @@ fn recover(file: &[u8]) -> Result<(Recovered, bool), Error> {
         lost: vec![Vec::new(); elements],
         base: vec![Vec::new(); elements],
         curves: vec![Vec::new(); elements],
+        heard: vec![],
     };
+    let numbers = programme.map(sequences).unwrap_or_default();
+    let mut heard: Vec<_> = numbers.into_iter().map(|n| (n, Heard::default())).collect();
     // Of the unit before, and how many samples it had.
     let mut before: Option<(Vec<Track>, usize)> = None;
     while let Some(piece) = recovery.next_piece()? {
+        for (sequence, heard) in &mut heard {
+            match &piece {
+                Piece::Unit(unit) => heard.unit(unit.gains(*sequence)?, unit.count),
+                Piece::Damaged(unit) => heard.play(unit.count),
+                Piece::Missing { count, .. } => heard.play(*count as usize),
+            }
+        }
         let (decoded, motion, curves) = match &piece {
             // If the description is lost, a player has no use for the motion.
             Piece::Unit(unit) => {
@@ -372,6 +440,7 @@ fn recover(file: &[u8]) -> Result<(Recovered, bool), Error> {
         out.base.clear();
         out.curves.clear();
     }
+    out.heard = heard.into_iter().map(|(n, heard)| (n, heard.values)).collect();
     Ok((out, recovery.is_damaged()))
 }
 
@@ -421,7 +490,7 @@ fn refused_streams_are_refused_for_their_defect() {
         let found = format!("{:?}", result.expect_err(name));
         assert_eq!((valid.to_string().as_str(), found.as_str()), (units, error), "{name}");
         // The defect is in no other block.
-        for other in ["samples", "programme", "motion", "curves", "source"] {
+        for other in ["samples", "programme", "motion", "curves", "source", "gains"] {
             let concerned = match reads {
                 _ if left_out(name) => true,
                 "samples" => true,
@@ -436,8 +505,10 @@ fn refused_streams_are_refused_for_their_defect() {
         let stopped_by = recover(&file).err();
         if left_out(name) {
             assert_eq!(stopped_by, result.err(), "{name}");
-        } else if PLAYED_ON.contains(&name) || ["source", "presentation"].contains(&reads) {
-            // This player does not read SOURCE, and goes by the level of HEAD.
+        } else if PLAYED_ON.contains(&name) || ["source", "presentation", "gains"].contains(&reads)
+        {
+            // This player does not read SOURCE, nor the gains that no presentation has, and
+            // goes by the level of HEAD.
             assert_eq!(stopped_by, None, "{name}");
         } else if ["level-1-hole", "level-1-cut"].contains(&name) {
             let error = Error::LevelExceeded(opy_decoder::Limit::UnitsPerSecond);

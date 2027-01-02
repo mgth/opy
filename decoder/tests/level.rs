@@ -61,7 +61,7 @@ fn beyond(limit: Limit) -> Result<(), Error> {
 
 fn presentation(elements: &[u8], level: u8) -> Presentation<'static> {
     let (elements, measurements) = (elements.to_vec(), vec![]);
-    Presentation { name: "", language: "", elements, measurements, level }
+    Presentation { name: "", language: "", elements, measurements, level, gains: vec![] }
 }
 
 /// What a presentation needs, and what decodes it.

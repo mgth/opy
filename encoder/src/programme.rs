@@ -160,6 +160,18 @@ pub struct Presentation {
     /// The level that it claims for itself (section 10), or 0 for none. The encoder
     /// finds it, whatever is given here.
     pub level: u8,
+    /// The gains that it may be played with (section 9a).
+    pub gains: Vec<GainUse>,
+}
+
+/// A sequence of gains, for listeners who want less dynamic range.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GainUse {
+    /// Its number in the GAINS blocks.
+    pub sequence: u64,
+    /// 1 light, 2 strong, 0 not stated.
+    pub strength: u64,
+    pub label: String,
 }
 
 /// What some elements were made from (6.4).
@@ -319,6 +331,7 @@ impl Programme {
                     elements: everything,
                     measurements: vec![],
                     level: 0,
+                    gains: vec![],
                 });
             }
         }
@@ -333,6 +346,34 @@ impl Programme {
             }
         }
         any
+    }
+
+    /// Gives the presentations the gains of their source, by the rule of
+    /// [`Self::state_source_levels`]: `uses`, by source.
+    pub fn state_source_gains(&mut self, uses: &[Vec<GainUse>]) {
+        let members = |elements: &[u8]| -> HashSet<u8> { elements.iter().copied().collect() };
+        let of = |elements: &[u8]| {
+            let played = members(elements);
+            (self.sources.iter().zip(uses))
+                .find(|(source, _)| members(&source.elements) == played)
+                .map_or(vec![], |(_, uses)| uses.clone())
+        };
+        if self.presentations.is_empty() {
+            let everything: Vec<u8> = (0..=u8::MAX).take(self.elements.len()).collect();
+            if !of(&everything).is_empty() {
+                self.presentations.push(Presentation {
+                    name: String::new(),
+                    language: String::new(),
+                    elements: everything,
+                    measurements: vec![],
+                    level: 0,
+                    gains: vec![],
+                });
+            }
+        }
+        for presentation in &mut self.presentations {
+            presentation.gains = of(&presentation.elements);
+        }
     }
 
     /// Whether a presentation of these elements can be measured (6.3): there are
@@ -476,6 +517,17 @@ impl Programme {
             }
             // One byte for every level: it can be written again once it is known.
             put_uv(&mut field, presentation.level.into());
+            if !presentation.gains.is_empty() {
+                put_uv(&mut field, presentation.gains.len() as u64);
+            }
+            for gains in &presentation.gains {
+                let mut one = vec![];
+                put_uv(&mut one, gains.sequence);
+                put_uv(&mut one, gains.strength);
+                put_uv(&mut one, 0); // of the whole presentation
+                put_str(&mut one, &gains.label);
+                put_sized(&mut field, &one);
+            }
             put_sized(&mut out, &field);
         }
         put_uv(&mut out, self.sources.len() as u64);
@@ -569,6 +621,23 @@ impl Programme {
                 level: match field.rest() {
                     [] => 0,
                     _ => field.uv_within(0, HIGHEST_LEVEL)? as u8,
+                },
+                gains: match field.rest() {
+                    [] => vec![],
+                    _ => items(field, budget, |field, budget| {
+                        let (sequence, strength) = (field.uv()?, field.uv()?);
+                        let scope = field.uv()?;
+                        let label = text(field, budget)?;
+                        // One for a part of the presentation is ignored.
+                        Ok((scope == 0).then_some(GainUse {
+                            sequence,
+                            strength: if strength > 2 { 0 } else { strength },
+                            label,
+                        }))
+                    })?
+                    .into_iter()
+                    .flatten()
+                    .collect(),
                 },
             })
         })?;
@@ -926,6 +995,7 @@ mod tests {
                 elements,
                 measurements,
                 level: 2,
+                gains: vec![],
             });
         }
         full
@@ -1064,6 +1134,7 @@ mod tests {
                     elements: all,
                     measurements: vec![],
                     level: 0,
+                    gains: vec![],
                 };
                 count
             ];

@@ -103,7 +103,8 @@ pub fn left(film: &Film, valid: usize, length: usize, units: &[Left]) -> Recover
         };
         (0..elements).map(|e| (0..length).map(|t| value(e, t)).collect()).collect()
     };
-    Recovered { valid, samples, lost, base: play(false), curves: play(true) }
+    let (base, curves) = (play(false), play(true));
+    Recovered { valid, samples, lost, base, curves, heard: vec![] }
 }
 
 /// A block, by the places of its type, its payload and its check in the file.
@@ -899,7 +900,7 @@ pub fn vectors() -> Vec<Damaged> {
         about: "Twenty units are missing after the first one, as many as may begin in one second; \
                 the next one begins one second after the first of them.",
         file: crate::level::hole(48_100),
-        output: Recovered { valid: 1, samples, lost, base: vec![], curves: vec![] },
+        output: Recovered { valid: 1, samples, lost, base: vec![], curves: vec![], heard: vec![] },
         points: vec![],
     });
     let mut lost = vec![vec![false; 20]];
@@ -916,6 +917,7 @@ pub fn vectors() -> Vec<Damaged> {
             lost,
             base: vec![],
             curves: vec![],
+            heard: vec![],
         },
         points: vec![],
     });
@@ -1137,7 +1139,14 @@ fn beyond_the_level() -> Vec<Damaged> {
             "A block that is skipped, the last one of the unit, is damaged. Elements 5 to 7 have \
                 blocks with more references than level 1 allows: only they are lost.",
         file: with_blocks(&file, unit, last, &new),
-        output: Recovered { valid: 0, samples: sound.samples, lost, base: vec![], curves: vec![] },
+        output: Recovered {
+            valid: 0,
+            samples: sound.samples,
+            lost,
+            base: vec![],
+            curves: vec![],
+            heard: vec![],
+        },
         points: vec![],
     });
     out

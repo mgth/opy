@@ -13,7 +13,7 @@ use opy_encoder::decoder::{decode_file, decode_unit, read_scene, MAX_FILE_SAMPLE
 use opy_encoder::header::Header;
 use opy_encoder::units::Place;
 
-/// Reserved for GAINS, and a type that version 1 does not know: both skipped.
+/// The reserved type, and one that version 1 does not know: both skipped.
 const SKIPPED: [u64; 2] = [12, 8];
 
 fn header(elements: usize, unit_size: usize, total: u64) -> Header {

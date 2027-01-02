@@ -143,7 +143,7 @@ The check starts from a value that depends on where the block is:
 | 6 | CURVES | UNIT, at most once, after MOTION, which it requires |
 | 10 | SOURCE | between HEAD and the first UNIT, or in a UNIT after every AUDIO |
 | 14 | DIGEST | UNIT, at most once, after every AUDIO |
-| 12 | GAINS | reserved: treat as unknown, so skip it |
+| 16 | GAINS | UNIT, at most once, after every AUDIO; gains for listeners who want less dynamic range (section 9a of BITSTREAM.md): a player that does not offer them ignores what it holds |
 
 - After HEAD, skip an unknown even type wherever it stands. An unknown odd type is invalid.
 - A known type in the wrong place, or too many times, is invalid.
@@ -437,7 +437,7 @@ element.
 
 ## 2.7 PROGRAMME
 
-Not needed to decode samples. A file with a MOTION or SOURCE block must have one.
+Not needed to decode samples. A file with a MOTION, SOURCE or GAINS block must have one.
 The block types are enough to see it, so a reader of whole files refuses a file without it, even if it
 only decodes samples. A decoder that is given units alone, by a container, cannot tell and decodes them.
 
@@ -496,7 +496,9 @@ and value (`sv`, 1/100), then `level` (`uv`, 0 to 3, 0 if absent, see 2.11). Kin
 0 integrated loudness (LKFS), 1 dialogue-gated loudness (LKFS), 2 loudness range (LU),
 3 true peak (dBTP), 5 dialogue level stated by the source (LKFS): copied, not measured, so
 kind 1 goes first if both are there. Of several of kind 5, the first one counts. Ignore others, 4
-included.
+included. Then, if anything is left, the number of its gain sequences (`uv`) and, for each, its
+length (`uv`), number (`uv`), strength (`uv`), scope (`uv`) and label (`str`): see sections 6.3 and
+9a of BITSTREAM.md.
 
 An element listed twice in a group or a presentation is invalid. Languages are BCP 47 tags,
 or empty; a decoder never refuses a malformed one.
@@ -731,8 +733,8 @@ If `fields_check` is wrong, the whole unit is lost. Otherwise read its blocks in
   outside a unit: a UNIT with a right `check`, or with a right `fields_check` and possible fields
   (without regard to its place), or another block whose check is right from 0xFFFF.
 - It is lost too if the good blocks break the order in a way that the damaged ones do not explain:
-  an element repeated or ≥ M; a second MOTION, CURVES or DIGEST; MOTION after CURVES; type 1 to 3 or
-  an unknown odd type; AUDIO after MOTION, CURVES, SOURCE or DIGEST; or one of these four with fewer
+  an element repeated or ≥ M; a second MOTION, CURVES, DIGEST or GAINS; MOTION after CURVES; type 1 to 3 or
+  an unknown odd type; AUDIO after MOTION, CURVES, SOURCE, DIGEST or GAINS; or one of these five with fewer
   damaged blocks before it than blocks that must stand there and do not (every AUDIO and, before
   CURVES, the MOTION).
 - A block with a right check but invalid content, or beyond the level, is lost at a known place. For
@@ -749,6 +751,7 @@ If `fields_check` is wrong, the whole unit is lost. Otherwise read its blocks in
 | MOTION, if that of the previous unit was lost too, or there is none (after a seek) | every element is silent until a unit gives a state |
 | CURVES | follow the base ramps |
 | SOURCE, DIGEST | none |
+| GAINS | for a listener who asked for them, the ramp under way goes on, then holds |
 | first fields, or the whole unit | every element is silent, and its motion is lost |
 | HEAD | nothing can be decoded |
 | PROGRAMME | nothing plays, over the whole stream, though the samples can still be decoded |
@@ -766,14 +769,15 @@ sample by coding one unit again.
 
 - **Both sides must share** the sample rate, U, B, `tools`, elements, coding groups and filters; and
   in PROGRAMME the grids, elements, groups, presentations (apart from measurements, level stated
-  by the source and levels), frame rate and, if SOURCE blocks point to them, the source lists.
+  by the source, gain sequences and levels), frame rate and, if SOURCE blocks point to them, the source lists.
 - **Rewrite** `index` and `start` of the units that move, `total` and `largest_unit`. If the H of
   the two sides are not the same byte for byte, keep one HEAD and rewrite the checks of the units that
   came with the other.
 - **Rewriting the checks of a unit** goes in this order: `fields_check`, the check of every block
   inside (they start from it), then `check`. The sound is not coded again.
 - **PROGRAMME**: drop or redo the measurements. The level stated by the source (kind 5) is not one: a
-  cut keeps it, a join keeps it only if both sides state the same. Removing the first n samples adds n
+  cut keeps it, a join keeps it only if both sides state the same. Gain sequences are matched by their strength,
+  with one number for both sides, in GAINS too. Removing the first n samples adds n
   to `start`.
 - **Levels**: claim the higher of the two, or none if one side claims none and was not read through
   and found within a level. Count units, events and
@@ -981,7 +985,7 @@ FNV-1a 64 hash, over signed 32-bit little-endian samples, element after element,
 | CURVES | read by the reference decoder; written only by test programs |
 | `level` of a presentation | written by the encoder; the reference decoder goes by it if asked for a presentation |
 | 24-bit samples only, measured at 48 kHz only | 32-bit samples and other rates are open points |
-| Lossy mode, dynamic range, trims and downmix, MP4, reference renderer | not defined yet |
+| Lossy mode, trims and downmix, MP4, reference renderer | not defined yet |
 
 **Patents.** No guarantee is given that the format is free of patent claims, in particular for
 prediction between elements, which can be left out (`tools` = 0). No lawyer has reviewed the

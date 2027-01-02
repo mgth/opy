@@ -7,14 +7,14 @@ Written by `conformance/`: do not edit. Each rule of [BITSTREAM.md](../../BITSTR
 | 1.uv | `uv`: at most nine bytes, leading zero groups allowed | long-integers | integer-of-ten-bytes |  |
 | 1.str | `str` is UTF-8 |  | programme-text, source-tag |  |
 | 1.check | `check` is verified in every block that is read, skipped ones included |  | damaged-head, damaged-tools, damaged-unit, damaged-skipped-block, damaged-audio, damaged-programme, damaged-motion, damaged-curves, damaged-source, damaged-skipped-inside |  |
-| 1.fit | what does not fit in what holds it is invalid |  | cut-check, block-too-long, head-cut, programme-cut, programme-structure-too-short, programme-source-channels, motion-record-missing, motion-event-too-short, curves-too-short, curves-missing, source-empty |  |
+| 1.fit | what does not fit in what holds it is invalid |  | cut-check, block-too-long, head-cut, programme-cut, programme-structure-too-short, programme-source-channels, motion-record-missing, motion-event-too-short, curves-too-short, curves-missing, source-empty, gains-missing, gains-event-missing |  |
 | 2.signature | `OPY1`; another digit is another version |  | signature, signature-later, draft |  |
 | 2.skip-even | blocks of unknown even types are skipped anywhere after HEAD | skipped-blocks |  |  |
 | 2.refuse-odd | blocks of unknown odd types are refused |  | unknown-odd-before-units, unknown-odd-between-units, unknown-odd-in-unit |  |
-| 2.place | known types are refused out of place or once too often |  | block-before-head, no-head, second-head, second-programme, programme-after-unit, motion-in-file, source-after-unit, audio-in-file, curves-in-file, head-in-unit, programme-in-unit, unit-in-unit, second-motion, second-curves, second-digest, digest-before-audio, digest-in-file, curves-before-motion, motion-before-audio, source-before-audio, element-twice |  |
-| 2.gains | GAINS is skipped | skipped-blocks |  |  |
+| 2.place | known types are refused out of place or once too often |  | block-before-head, no-head, second-head, second-programme, programme-after-unit, motion-in-file, source-after-unit, audio-in-file, curves-in-file, head-in-unit, programme-in-unit, unit-in-unit, second-motion, second-curves, second-digest, digest-before-audio, digest-in-file, second-gains, gains-before-audio, gains-in-file, curves-before-motion, motion-before-audio, source-before-audio, element-twice |  |
+| 2.reserved | the reserved type 12 is skipped | skipped-blocks |  |  |
 | 2.block-checks | the check of a block inside a unit starts from its `fields_check` |  | block-check-without-unit |  |
-| 2.later-fields | bytes after the known fields of a payload are ignored | later-fields, later-metadata-fields, digest |  |  |
+| 2.later-fields | bytes after the known fields of a payload are ignored | later-fields, later-metadata-fields, digest, gains |  |  |
 | 3.version | versions other than 1 are refused, 0 included |  | head-version-0, head-version-2 |  |
 | 3.tools | bit 0 of `tools`: prediction between elements; other bits are refused | cross, cross-filters, references | head-tools-2, head-tools-1099511627776 |  |
 | 3.tools-first | a decoder built without the tool refuses it before it reads on (INT-2d) |  | head-tools-only |  |
@@ -55,9 +55,9 @@ Written by `conformance/`: do not edit. Each rule of [BITSTREAM.md](../../BITSTR
 | 5.8-values | a value for each element, in index order; DIGEST needs no PROGRAMME | digest, digest-alone | digest-short |  |
 | 5.8-method | a DIGEST of another method is ignored | digest |  |  |
 | 5.8-compare | a decoder that verifies compares the elements that it decodes, and refuses a unit whose samples are others | digest, digest-alone | digest-wrong | that its error is not that of damaged data; a decoder that does not verify gives the refused stream to its end |
-| 6.required | a file with MOTION or SOURCE needs a PROGRAMME, even for its samples |  | motion-without-programme, source-without-programme, source-in-file-without-programme |  |
+| 6.required | a file with MOTION, SOURCE or GAINS needs a PROGRAMME, even for its samples |  | motion-without-programme, source-without-programme, gains-without-programme, source-in-file-without-programme |  |
 | 6.fields | fields of PROGRAMME; half a frame rate is invalid | programme-full, programme-unknown | programme-rate-numerator, programme-rate-denominator |  |
-| 6.lengths | fields added to a structure are skipped by its length | programme-full, later-metadata-fields |  |  |
+| 6.lengths | fields added to a structure are skipped by its length | programme-full, later-metadata-fields, gains |  |  |
 | 6.1-system | room or polar coordinates; others are invalid | motion-azimuth | programme-system |  |
 | 6.1-denominators | denominators from 1 to 2^24 | motion-rounding | programme-denominator-x-0, programme-denominator-z-high, programme-denominator-size-0, programme-denominator-gain-high, programme-denominator-scalar-0 |  |
 | 6.1-bounds | a code divided by its denominator is, in absolute value, below 2 for a coordinate or a size, and below 128 for a gain in dB | motion-rounding | motion-position-high, motion-position-low, motion-size, motion-size-huge, motion-gain-high, motion-gain-low, motion-state-target-position, motion-state-target-size, motion-state-target-gain, motion-state-target-gain-low |  |
@@ -70,6 +70,7 @@ Written by `conformance/`: do not edit. Each rule of [BITSTREAM.md](../../BITSTR
 | 6.3-groups | groups and their gains | programme-full | programme-group-gains |  |
 | 6.3-presentations | presentations and their measurements | programme-full, programme-source-level, presentation-levels |  |  |
 | 6.3-source-level | the level stated by the source is given | programme-source-level |  |  |
+| 6.3-gains | gain sequences; an unknown strength is read as 0, an entry of another scope ignored | gains, gains-unknown |  |  |
 | 6.3-level | `level` is 0 to 3; a presentation that ends before it claims none | programme-full, programme-unknown | programme-presentation-level |  |
 | 6.3-members | element indices are below M, each at most once |  | programme-group-element, programme-group-element-twice, programme-presentation-element, programme-presentation-element-twice |  |
 | 6.3-unknown | unknown roles are read as 0, unknown measurements ignored | programme-unknown |  |  |
@@ -115,6 +116,11 @@ Written by `conformance/`: do not edit. Each rule of [BITSTREAM.md](../../BITSTR
 | 9.fields | tag, delay below K, bytes | source-data | source-delay |  |
 | 9.source | a source of the programme | source-data | source-index, source-index-in-file |  |
 | 9.place | several blocks, in the file and in units; delay 0 in the file | source-data | source-delay-in-file |  |
+| 9a.fields | records in increasing order of their sequence, 16 at most | gains | gains-records, gains-twice, gains-order |  |
+| 9a.values | the three measures, `per` from 1 to 1000000, gains from 0 to 256 | gains | gains-measure-0, gains-measure, gains-per-0, gains-per-high, gains-octaves-high, gains-decibels-high, gains-factor-high, gains-factor-low, gains-from-high |  |
+| 9a.ramps | the gain during a ramp, from an event or from the state; ramps of at most 2^28 samples | gains | gains-elapsed, gains-ramp, gains-event-ramp |  |
+| 9a.absent | without a record, or without GAINS, the gain is 1 | gains, gains-unknown |  |  |
+| 9a.time | events fall on samples of the unit, at least 32 samples apart |  | gains-event-after-unit, gains-event-far, gains-events-close | two events that are too close in two units: a decoder need not look for them |
 | 10.header | what HEAD claims is within its level | level-1, level-2, level-3 | level-1-elements, level-1-sample-rate, level-1-unit-size, level-1-taps, level-1-unit-bytes, level-2-elements, level-2-sample-rate, level-2-unit-size, level-2-taps, level-2-unit-bytes, level-3-elements, level-3-unit-samples, level-3-unit-size, level-3-taps, level-3-unit-bytes | M x U at levels 1 and 2, where it cannot be exceeded alone; the highest level that a decoder accepts, which is its own choice |
 | 10.none | a stream without a level is refused, unless the decoder has read all of it through and found it within its limits, or its user asked to try and is told that it may stop on the way |  |  | that it is refused by default: every stream here without a level is one that a decoder must decode once it is asked to try |
 | 10.group | elements of a coding group, only with prediction between elements | level-1-references, level-2-references, level-3-references, presentation-level-alone | level-1-group, level-2-group, level-3-group |  |
@@ -131,7 +137,7 @@ Written by `conformance/`: do not edit. Each rule of [BITSTREAM.md](../../BITSTR
 | 11.kind | the type and the element of a damaged block are not used | element-damaged, type-damaged |  |  |
 | 11.unseen | damage that no inner check sees: the whole unit is lost | place-unknown, element-given-twice, element-given-twice-damaged, unit-length-inside, unit-type-damaged, neighbours-damaged-unseen, place-unknown-before-skipped, unit-length-damaged, source-damaged-unseen |  |  |
 | 11.other-unit | a block of another unit is a damaged one: its check is wrong | sounds-exchanged, sound-of-another-unit, motion-of-another-unit, curves-of-another-unit, source-of-another-unit, sound-of-another-stream, units-merged |  |  |
-| 11.order | so it is if the damaged blocks do not explain which good ones are there, or their order | sound-gone-unexplained, sound-gone-before-motion, motion-gone, sound-after-motion, element-unknown, motion-given-twice, curves-given-twice, description-inside, unknown-odd-inside, motion-after-curves, digest-twice, sound-gone-before-digest, sound-after-digest |  |  |
+| 11.order | so it is if the damaged blocks do not explain which good ones are there, or their order | sound-gone-unexplained, sound-gone-before-motion, motion-gone, sound-after-motion, element-unknown, motion-given-twice, curves-given-twice, description-inside, unknown-odd-inside, motion-after-curves, digest-twice, sound-gone-before-digest, sound-after-digest, gains-twice |  |  |
 | 11.invalid | invalid data under a right check, or more than the level allows, in a unit whose check is wrong, is lost; so are the elements of its group that come later | sound-invalid, motion-invalid, curves-invalid, reference-invalid, reference-invalid-last, events-beyond-the-level, curves-beyond-the-level, references-beyond-the-level, reference-contradicted |  |  |
 | 11.extent | a damaged unit goes up to the next good one, over damaged ones | neighbours-damaged, neighbours-damaged-unseen, unit-holds-another |  |  |
 | 11.element | without its AUDIO, an element is silent, and only that element | sound-damaged, type-damaged, two-sounds-damaged, sound-gone, last-unit-damaged |  |  |
@@ -140,6 +146,7 @@ Written by `conformance/`: do not edit. Each rule of [BITSTREAM.md](../../BITSTR
 | 11.motion-unknown | but only for one unit, and not from the start: silence then | motion-damaged-twice, motion-damaged-first, motion-after-lost-unit, still-sounds-damaged, still-length-damaged |  |  |
 | 11.curves | without CURVES, the base ramps | curves-damaged |  |  |
 | 11.source | source data has no effect | source-damaged |  |  |
+| 11.gains | without GAINS, or in a unit damaged anywhere, the ramp of a gain goes on, then holds | gains-damaged, gains-beside-damage, gains-twice |  |  |
 | 11.digest | without its DIGEST, or with an invalid one, a unit loses nothing | digest-damaged, digest-invalid |  |  |
 | 11.contradicted | a sound that a right DIGEST contradicts is lost, as invalid data is | digest-contradicts, reference-contradicted |  |  |
 | 11.fields | with a wrong `fields_check`, the whole unit is lost | motion-after-lost-unit, fields-damaged |  |  |

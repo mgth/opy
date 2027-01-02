@@ -31,6 +31,7 @@ pub mod description;
 pub mod element;
 pub mod encoder;
 pub mod filter;
+pub mod gains;
 pub mod header;
 pub mod level;
 pub mod linear;

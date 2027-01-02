@@ -5,6 +5,7 @@
 //! units, from any one of them.
 
 use crate::choice::Choice;
+use crate::control::Strength;
 use crate::fault::Fault;
 use crate::framing::{fits, longest_unit, HeadStart};
 use crate::logging::{info, warning};
@@ -53,6 +54,7 @@ pub struct Stream {
     played: Description,
     /// Try the streams that claim no level (section 10).
     without_level: bool,
+    strength: Strength,
     /// A file begins: HEAD comes next.
     a_file: bool,
     /// `received` has not been compared with `played` yet.
@@ -120,6 +122,14 @@ impl Stream {
         self.played = Description::default();
         self.unread = true;
         self.unplayable = None;
+    }
+
+    /// Which dynamic range control to apply.
+    pub fn control(&mut self, strength: Strength) {
+        self.strength = strength;
+        if let Some(player) = &mut self.player {
+            player.control(strength);
+        }
     }
 
     /// Whether to try the streams that claim no level, which may stop on the way.
@@ -536,6 +546,7 @@ impl Stream {
         if self.received.programme.is_none() {
             warning!("the stream does not say what its elements are");
         }
+        player.control(self.strength);
         player.start_again(self.had_played);
         self.player = Some(player);
         self.players += 1;

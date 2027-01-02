@@ -53,6 +53,7 @@ fn a_block_out_of_place_changes_nothing() {
         (block(2, &noise(50, 9)), Some(2)),
         (made.preamble[1].clone(), Some(10)),
         (block(5, &[0, 1]), Some(5)),
+        (block(16, &[0]), Some(16)),
         // Copies, which are allowed.
         ([&made.preamble[0][..], &made.preamble[2]].concat(), None),
     ];

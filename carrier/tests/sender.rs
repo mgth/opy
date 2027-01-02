@@ -351,7 +351,7 @@ fn the_units_are_counted() {
 fn an_unknown_block_is_not_a_misplaced_one() {
     let made = Made::new(4800, &[100; 2]);
     let preamble = made.preamble.concat();
-    for code in [1, 2, 4, 5, 6, 7, 9, 10, 11, 14, 129] {
+    for code in [1, 2, 4, 5, 6, 7, 9, 10, 11, 14, 16, 129] {
         let odd = block(code, &[0]);
         let units = &made.units;
         for place in 0..3 {
@@ -364,7 +364,7 @@ fn an_unknown_block_is_not_a_misplaced_one() {
                 }
                 Some(Error::Stream(opy_decoder::Error::MisplacedBlock(got))) => {
                     assert!(
-                        got == code && [1, 2, 4, 5, 6, 10, 14].contains(&code),
+                        got == code && [1, 2, 4, 5, 6, 10, 14, 16].contains(&code),
                         "{code}, {place}"
                     )
                 }
@@ -569,7 +569,7 @@ fn copies(lasts: &[u64], from: u64) -> Vec<usize> {
 #[test]
 fn a_block_out_of_place_is_refused() {
     let made = Made::new(4800, &[100, 100]);
-    for code in [2, 4, 5, 6, 7, 10, 12, 14] {
+    for code in [2, 4, 5, 6, 7, 10, 12, 14, 16] {
         let added = block(code, &[0, 1]);
         let units = [&made.units[0][..], &added, &made.units[1]].concat();
         let file =

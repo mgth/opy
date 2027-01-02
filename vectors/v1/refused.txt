@@ -37,6 +37,9 @@ second-curves	samples	1	2.place	MisplacedBlock(6)	-
 second-digest	samples	1	2.place	MisplacedBlock(14)	-
 digest-before-audio	samples	1	2.place	MisplacedBlock(14)	before the last AUDIO
 digest-in-file	samples	0	2.place	MisplacedBlock(14)	-
+second-gains	samples	1	2.place	MisplacedBlock(16)	-
+gains-before-audio	samples	1	2.place	MisplacedBlock(16)	before the last AUDIO
+gains-in-file	samples	0	2.place	MisplacedBlock(16)	-
 curves-before-motion	samples	1	2.place	MisplacedBlock(6)	-
 motion-before-audio	samples	1	2.place	MisplacedBlock(4)	before the last AUDIO
 source-before-audio	samples	1	2.place	MisplacedBlock(10)	before the last AUDIO
@@ -145,6 +148,7 @@ level-1-hole	samples	1	11.count	InvalidUnitIndex(21)	20 units are missing from s
 level-1-cut	samples	20	11.count	Truncated	20 units of one sample and one sample missing: it would take a unit too many
 motion-without-programme	samples	1	6.required	MissingProgramme	-
 source-without-programme	samples	1	6.required	MissingProgramme	-
+gains-without-programme	samples	1	6.required	MissingProgramme	-
 source-in-file-without-programme	samples	0	6.required	MissingProgramme	-
 programme-cut	programme	0	1.fit	Truncated	no number of sources
 programme-text	programme	0	1.str	InvalidText	`tool` is not UTF-8
@@ -232,3 +236,23 @@ source-empty	source	1	1.fit	Truncated	no delay
 source-index	source	1	9.source	InvalidMetadata("SOURCE")	source 1 of 1
 source-delay-in-file	source	0	9.place	InvalidMetadata("SOURCE")	1 at file level
 source-index-in-file	source	0	9.source	InvalidMetadata("SOURCE")	source 1 of 1
+gains-records	gains	1	9a.fields	InvalidMetadata("GAINS")	17
+gains-twice	gains	1	9a.fields	InvalidMetadata("GAINS")	-
+gains-order	gains	1	9a.fields	InvalidMetadata("GAINS")	-
+gains-measure-0	gains	1	9a.values	InvalidMetadata("GAINS")	-
+gains-measure	gains	1	9a.values	InvalidMetadata("GAINS")	4
+gains-per-0	gains	1	9a.values	InvalidMetadata("GAINS")	-
+gains-per-high	gains	1	9a.values	InvalidMetadata("GAINS")	1000001
+gains-octaves-high	gains	1	9a.values	InvalidMetadata("GAINS")	just above 256
+gains-decibels-high	gains	1	9a.values	InvalidMetadata("GAINS")	just above 256
+gains-factor-high	gains	1	9a.values	InvalidMetadata("GAINS")	just above 256
+gains-factor-low	gains	1	9a.values	InvalidMetadata("GAINS")	-1/512
+gains-from-high	gains	1	9a.values	InvalidMetadata("GAINS")	-
+gains-elapsed	gains	1	9a.ramps	InvalidMetadata("GAINS")	9 of 9
+gains-ramp	gains	1	9a.ramps	InvalidMetadata("GAINS")	2^28 + 1, under way
+gains-event-ramp	gains	1	9a.ramps	InvalidMetadata("GAINS")	2^28 + 1
+gains-event-after-unit	gains	1	9a.time	InvalidMetadata("GAINS")	sample 100 of 100
+gains-event-far	gains	1	9a.time	InvalidMetadata("GAINS")	2^63 - 1 samples after another one
+gains-events-close	gains	1	9a.time	InvalidMetadata("GAINS")	31 samples apart
+gains-missing	gains	1	1.fit	Truncated	one record of two
+gains-event-missing	gains	1	1.fit	Truncated	one event of two

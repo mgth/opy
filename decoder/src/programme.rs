@@ -115,6 +115,19 @@ pub struct Presentation<'a> {
     /// The level that it claims for itself, 1 to 3, or 0 for none (section 10): see
     /// [`Head::for_presentation`].
     pub level: u8,
+    /// The gains that it may be played with (section 9a).
+    pub gains: Vec<GainUse<'a>>,
+}
+
+/// A sequence of gains, for listeners who want less dynamic range.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct GainUse<'a> {
+    /// Its number in the GAINS blocks.
+    pub sequence: u64,
+    /// 1 light, 2 strong, 0 not stated.
+    pub strength: u64,
+    /// For the user; may be empty.
+    pub label: &'a str,
 }
 
 /// What some elements were made from (6.4).
@@ -297,7 +310,21 @@ fn presentation<'a>(fields: &mut Fields<'a>, count: usize) -> Result<Presentatio
             _ => return Err(PROGRAMME),
         },
     };
-    Ok(Presentation { name, language, elements, measurements, level })
+    let mut gains = Vec::new();
+    if !fields.rest().is_empty() {
+        for _ in 0..fields.uv()? {
+            let mut field = fields.sized()?;
+            let (sequence, strength) = (field.uv()?, field.uv()?);
+            let scope = field.uv()?;
+            let label = field.str()?;
+            // That of a part of the presentation must not be applied to the whole.
+            if scope == 0 {
+                let strength = if strength > 2 { 0 } else { strength };
+                push(&mut gains, GainUse { sequence, strength, label })?;
+            }
+        }
+    }
+    Ok(Presentation { name, language, elements, measurements, level, gains })
 }
 
 fn source<'a>(fields: &mut Fields<'a>, count: usize) -> Result<SourceStream<'a>, Error> {

@@ -1,4 +1,4 @@
-# Blocks of unknown even types everywhere after HEAD, in the file and in the units, and a GAINS block, which version 1 skips.
+# Blocks of unknown even types everywhere after HEAD, in the file and in the units, and a block of the reserved type 12.
 unit 0 0 300
 unit 1 300 200
 samples 0 0 39274385889de6c1

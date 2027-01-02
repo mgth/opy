@@ -215,7 +215,7 @@ impl<R: Read + Seek> File<R> {
                     (BlockType::Skipped, Some(_)) => {}
                     _ => return Err(invalid(MisplacedBlock(code))),
                 }
-            } else if matches!(code, 1 | 2 | 4 | 5 | 6 | 10 | 14) {
+            } else if matches!(code, 1 | 2 | 4 | 5 | 6 | 10 | 14 | 16) {
                 return Err(invalid(MisplacedBlock(code)));
             } else if code % 2 != 0 {
                 return Err(invalid(UnknownBlock(code)));

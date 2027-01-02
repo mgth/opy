@@ -17,6 +17,7 @@ pub fn vectors() -> Vec<Refused> {
     motion(&mut out);
     curves(&mut out);
     source(&mut out);
+    gains(&mut out);
     out
 }
 
@@ -41,10 +42,11 @@ fn group<'a>(
 /// A decoder that only gives samples refuses these too.
 fn required(out: &mut Vec<Refused>) {
     let last = |more| unit(1, U, N - U, 0, &[silent(), more].concat());
-    let (motion, source) = (block(4, &[0]), block(10, &[0, 0, 0]));
+    let (motion, source, gains) = (block(4, &[0]), block(10, &[0, 0, 0]), block(16, &[0]));
     for (name, units, before, inside) in [
         ("motion", 1, vec![], vec![motion]),
         ("source", 1, vec![], vec![source.clone()]),
+        ("gains", 1, vec![], vec![gains]),
         ("source-in-file", 0, vec![source], vec![]),
     ] {
         let units_of_it = vec![unit(0, 0, U, 0, &silent()), last(inside)];
@@ -342,4 +344,82 @@ fn source(out: &mut Vec<Refused>) {
     });
     add("delay-in-file", "9.place", "", "1 at file level", vec![0, 0, 1]);
     add("index-in-file", "9.source", "", "source 1 of 1", vec![1, 0, 0]);
+}
+
+fn gains(out: &mut Vec<Refused>) {
+    let mut add = group(out, "gains", 1, |payload| with(&[block(16, payload)]));
+    // Measure, `per`, code, then the rest.
+    let record = |measure: u64, per: u64, code: i64, rest: &[u64]| {
+        let mut out = uvs(&[measure, per]);
+        put_sv(&mut out, code);
+        [out, uvs(rest)].concat()
+    };
+    let list = |records: &[(u64, Vec<u8>)]| {
+        let of = |(number, record): &(u64, Vec<u8>)| [uvs(&[*number]), sized(record)].concat();
+        let records: Vec<_> = records.iter().map(of).collect();
+        [uvs(&[records.len() as u64]), records.concat()].concat()
+    };
+    let one = |record| list(&[(0, record)]);
+    let still = || record(1, 64, 5, &[0, 0]);
+
+    let many: Vec<_> = (0..17).map(|number| (number, still())).collect();
+    add("records", "9a.fields", "", "17", list(&many));
+    add("twice", "9a.fields", "", "", list(&[(3, still()), (3, still())]));
+    add("order", "9a.fields", "", "", list(&[(3, still()), (2, still())]));
+    add("measure-0", "9a.values", "", "", one(record(0, 64, 5, &[0, 0])));
+    add("measure", "9a.values", "", "4", one(record(4, 64, 5, &[0, 0])));
+    add("per-0", "9a.values", "", "", one(record(1, 0, 5, &[0, 0])));
+    add("per-high", "9a.values", "", "1000001", one(record(1, 1_000_001, 5, &[0, 0])));
+    let high = [("octaves", 1, 64, 513), ("decibels", 2, 4, 193), ("factor", 3, 512, 131_073)];
+    for (name, measure, per, code) in high {
+        let about = "just above 256";
+        add(
+            &format!("{name}-high"),
+            "9a.values",
+            "",
+            about,
+            one(record(measure, per, code, &[0, 0])),
+        );
+    }
+    add("factor-low", "9a.values", "", "-1/512", one(record(3, 512, -1, &[0, 0])));
+    let from = 1 << 24;
+    add("from-high", "9a.values", "", "", one(record(1, 64, 5, &[9, 3, (256 << 24) + 1, 0])));
+    add("elapsed", "9a.ramps", "", "9 of 9", one(record(1, 64, 5, &[9, 9, from, 0])));
+    let long = (1 << 28) + 1;
+    add("ramp", "9a.ramps", "", "2^28 + 1, under way", one(record(1, 64, 5, &[long, 0, from, 0])));
+    // The events have a code of 0.
+    add("event-ramp", "9a.ramps", "", "2^28 + 1", one(record(1, 64, 5, &[0, 1, 0, long, 0])));
+    let count = N - U;
+    add(
+        "event-after-unit",
+        "9a.time",
+        "",
+        "sample 100 of 100",
+        one(record(1, 64, 5, &[0, 1, count, 0, 0])),
+    );
+    let far = [0, 2, 9, 0, 0, u64::MAX >> 1, 0, 0];
+    add(
+        "event-far",
+        "9a.time",
+        "",
+        "2^63 - 1 samples after another one",
+        one(record(1, 64, 5, &far)),
+    );
+    add(
+        "events-close",
+        "9a.time",
+        "",
+        "31 samples apart",
+        one(record(1, 64, 5, &[0, 2, 9, 0, 0, 31, 0, 0])),
+    );
+    let mut missing = one(still());
+    missing[0] = 2;
+    add("missing", "1.fit", "Truncated", "one record of two", missing);
+    add(
+        "event-missing",
+        "1.fit",
+        "Truncated",
+        "one event of two",
+        one(record(1, 64, 5, &[0, 2, 9, 0, 0])),
+    );
 }

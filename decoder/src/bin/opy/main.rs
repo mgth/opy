@@ -139,7 +139,7 @@ fn info(path: &str, out: &mut StdoutLock) -> Result<()> {
     }
 
     let (mut motion, mut curves, mut source, mut skipped) = (0u64, 0u64, 0u64, 0u64);
-    let mut digest = 0u64;
+    let (mut digest, mut gains) = (0u64, 0u64);
     let coverage = units.each(&reader, None, |unit, _, _| {
         check_metadata(unit, programme.as_ref(), &head)?;
         let mut blocks = unit.blocks();
@@ -149,13 +149,17 @@ fn info(path: &str, out: &mut StdoutLock) -> Result<()> {
                 BlockType::Curves => curves += 1,
                 BlockType::Source => source += 1,
                 BlockType::Digest => digest += 1,
+                BlockType::Gains => {
+                    unit.gains(0)?; // checks them all
+                    gains += 1;
+                }
                 BlockType::Skipped => skipped += 1,
                 _ => {}
             }
         }
         Ok(())
     })?;
-    writeln!(out, "blocks in units:             {motion} MOTION, {curves} CURVES, {source} SOURCE, {digest} DIGEST, {skipped} unknown")?;
+    writeln!(out, "blocks in units:             {motion} MOTION, {curves} CURVES, {source} SOURCE, {digest} DIGEST, {gains} GAINS, {skipped} unknown")?;
     // HEAD describes the stream that was encoded. A track may hold less of it, or
     // more: this is what was read.
     let (count, samples) = (coverage.units, coverage.samples);
@@ -215,6 +219,18 @@ fn print_programme(programme: &Programme, out: &mut StdoutLock) -> io::Result<()
             };
             let value = measurement.value as f64 / 100.0;
             writeln!(out, "  {name:27}{value:.2} {unit}")?;
+        }
+        for gains in &presentation.gains {
+            let strength = match gains.strength {
+                1 => "light",
+                2 => "strong",
+                _ => "unstated",
+            };
+            let (sequence, label) = (gains.sequence, gains.label);
+            writeln!(
+                out,
+                "  dynamic range control      {strength}, {label:?}, sequence {sequence}"
+            )?;
         }
     }
     for (index, source) in programme.sources.iter().enumerate() {

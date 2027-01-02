@@ -230,7 +230,7 @@ fn metadata_come_back_whole() {
     let input = path.to_str().unwrap();
     assert!(extracted(&folder, input).unwrap() == file);
     let info = String::from_utf8(opy(&["info", input]).stdout).unwrap();
-    assert!(info.contains("5 MOTION, 2 CURVES, 10 SOURCE, 0 DIGEST, 0 unknown"), "{info}");
+    assert!(info.contains("5 MOTION, 2 CURVES, 10 SOURCE, 0 DIGEST, 0 GAINS, 0 unknown"), "{info}");
     std::fs::remove_dir_all(folder).unwrap();
 }
 

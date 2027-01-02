@@ -41,6 +41,7 @@ fn programme(labels: &[&str], presentations: &[&[u8]]) -> Programme {
             elements: elements.to_vec(),
             measurements: vec![],
             level: 0,
+            gains: vec![],
         });
     }
     programme

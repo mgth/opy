@@ -17,6 +17,7 @@
 mod bridge;
 mod carrier;
 pub mod choice;
+pub mod control;
 pub mod fault;
 pub mod framing;
 mod logging;

@@ -11,6 +11,7 @@ use crate::cross::References;
 use crate::curves::Curves;
 use crate::damage::DamagedUnit;
 use crate::digest::Digest;
+use crate::gains::Gains;
 use crate::head::{Elements, Head, Limits, LONGEST_STREAM, MAX_ELEMENTS, STEP_SIZE};
 use crate::level;
 use crate::memory::{filled, with_capacity};
@@ -86,6 +87,7 @@ pub struct Unit<'a> {
     pub(crate) motion: Option<&'a [u8]>,
     pub(crate) curves: Option<&'a [u8]>,
     pub(crate) digest: Option<&'a [u8]>,
+    pub(crate) gains: Option<&'a [u8]>,
     /// It holds a block that only means something with a PROGRAMME.
     pub(crate) needs_programme: bool,
     /// Of HEAD, with the elements that it counts.
@@ -109,6 +111,7 @@ impl<'a> Unit<'a> {
             motion: None,
             curves: None,
             digest: None,
+            gains: None,
             needs_programme: false,
             level: head.level,
             counted: head.counted,
@@ -147,6 +150,10 @@ impl<'a> Unit<'a> {
                     left == 0
                 }
                 BlockType::Digest => left == 0 && self.digest.replace(block.payload).is_none(),
+                BlockType::Gains => {
+                    self.needs_programme = true;
+                    left == 0 && self.gains.replace(block.payload).is_none()
+                }
                 BlockType::Skipped => true,
                 BlockType::Head | BlockType::Programme | BlockType::Unit => false,
             };
@@ -160,7 +167,7 @@ impl<'a> Unit<'a> {
         }
     }
 
-    /// Whether it holds a MOTION or a SOURCE, which a stream without a PROGRAMME may
+    /// Whether it holds a MOTION, a SOURCE or a GAINS, which a stream without a PROGRAMME may
     /// not have (section 6).
     pub fn needs_programme(&self) -> bool {
         self.needs_programme
@@ -215,6 +222,12 @@ impl<'a> Unit<'a> {
     /// [`Decoder::decode`] compares the samples with it.
     pub fn digest(&self, head: &Head) -> Result<Option<Digest<'a>>, Error> {
         self.digest.map_or(Ok(None), |payload| Digest::parse(payload, head.elements()))
+    }
+
+    /// Reads GAINS (section 9a) for one sequence, see [`GainUse`](crate::GainUse). `None`
+    /// if its gain is 1.0 throughout the unit. [`Decoder::decode`] does not apply it.
+    pub fn gains(&self, sequence: u64) -> Result<Option<Gains<'a>>, Error> {
+        self.gains.map_or(Ok(None), |payload| Gains::parse(payload, self.count, sequence))
     }
 
     /// Reads CURVES (section 8). A simple player has no use for it.

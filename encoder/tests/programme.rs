@@ -35,6 +35,7 @@ fn two_languages() -> Programme {
             elements: vec![0, 1, voice],
             measurements: vec![],
             level: 0,
+            gains: vec![],
         });
     }
     programme
@@ -277,6 +278,7 @@ fn the_level_of_each_presentation() {
             elements,
             measurements: vec![],
             level: 0,
+            gains: vec![],
         });
     }
     let length = 48_000;
@@ -355,6 +357,7 @@ fn the_references_that_are_used() {
             elements: (0..8).collect(),
             measurements: vec![],
             level: 0,
+            gains: vec![],
         });
         let length = samples[0].len();
         let scene = SceneWriter::new(programme, 48_000, UNIT_SIZE, length as u64);

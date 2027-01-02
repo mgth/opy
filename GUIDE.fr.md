@@ -148,7 +148,7 @@ La valeur de départ du contrôle dépend de l'endroit où se trouve le bloc :
 | 6 | CURVES | UNIT, au plus une fois, après MOTION, qui est alors obligatoire |
 | 10 | SOURCE | entre HEAD et la première UNIT, ou dans une UNIT après tous les AUDIO |
 | 14 | DIGEST | UNIT, au plus une fois, après tous les AUDIO |
-| 12 | GAINS | réservé : à traiter comme inconnu, donc à sauter |
+| 16 | GAINS | UNIT, au plus une fois, après tous les AUDIO ; gains pour qui veut moins d'écart entre fort et faible (section 9a de BITSTREAM.md) : un lecteur qui ne les propose pas ignore ce qu'il contient |
 
 - Après HEAD, sauter un type inconnu pair où qu'il soit. Un type inconnu impair est invalide.
 - Un type connu mal placé, ou présent trop de fois, est invalide.
@@ -451,7 +451,7 @@ l'unité et l'élément.
 
 ## 2.7 PROGRAMME
 
-Inutile pour décoder les échantillons. Un fichier qui a un bloc MOTION ou SOURCE doit en avoir un.
+Inutile pour décoder les échantillons. Un fichier qui a un bloc MOTION, SOURCE ou GAINS doit en avoir un.
 Les types des blocs suffisent pour le voir : un lecteur de fichiers entiers refuse donc un fichier qui n'en a
 pas, même s'il ne décode que les échantillons. Un décodeur qui reçoit les unités seules, d'un conteneur,
 ne peut pas le savoir et les décode.
@@ -513,6 +513,9 @@ puis `level` (`uv`, 0 à 3, 0 s'il est absent, voir 2.11). Genres : 0 sonie int�
 le dialogue (LKFS), 2 plage de sonie (LU), 3 crête vraie (dBTP), 5 niveau du
 dialogue annoncé par la source (LKFS) : recopié et non mesuré, donc le genre 1 passe avant si les deux
 sont là. De plusieurs genres 5, le premier compte. Ignorer les autres, 4 compris.
+Ensuite, s'il reste quelque chose, le nombre de ses suites de gains (`uv`) et, pour chacune, sa
+longueur (`uv`), son numéro (`uv`), sa force (`uv`), sa portée (`uv`) et son étiquette (`str`) : voir
+les sections 6.3 et 9a de BITSTREAM.md.
 
 Un élément cité deux fois dans un groupe ou une présentation est invalide. Les langues sont des
 étiquettes BCP 47, ou vides ; un décodeur n'en refuse jamais une mal formée.
@@ -749,8 +752,8 @@ Si `fields_check` est faux, toute l'unité est perdue. Sinon, lire ses blocs l'u
   que hors d'une unité : une UNIT au `check` juste, ou au `fields_check` juste avec des champs possibles
   (sans regarder sa place), ou un autre bloc dont le contrôle est juste à partir de 0xFFFF.
 - Elle l'est aussi si les bons blocs brisent l'ordre d'une façon que les blocs abîmés n'expliquent pas : un
-  élément répété ou ≥ M ; un second MOTION, CURVES ou DIGEST ; MOTION après CURVES ; un type de 1 à 3 ou
-  impair inconnu ; AUDIO après MOTION, CURVES, SOURCE ou DIGEST ; ou l'un de ces quatre précédé de moins de
+  élément répété ou ≥ M ; un second MOTION, CURVES, DIGEST ou GAINS ; MOTION après CURVES ; un type de 1 à 3 ou
+  impair inconnu ; AUDIO après MOTION, CURVES, SOURCE, DIGEST ou GAINS ; ou l'un de ces cinq précédé de moins de
   blocs abîmés qu'il ne manque de blocs devant lui (tous les AUDIO et, avant CURVES, le MOTION).
 - Un bloc au contrôle juste mais au contenu invalide, ou au-delà du niveau, est perdu à un endroit connu.
   Pour AUDIO, l'élément est muet et, si le bit 0 de `tools` est à 1, ceux de son groupe qui viennent après
@@ -766,6 +769,7 @@ Si `fields_check` est faux, toute l'unité est perdue. Sinon, lire ses blocs l'u
 | MOTION, si celui de l'unité précédente était perdu aussi, ou s'il n'y en a pas (après un saut) | tous les éléments sont muets jusqu'à ce qu'une unité donne un état |
 | CURVES | suivre les rampes de base |
 | SOURCE, DIGEST | aucun |
+| GAINS | pour qui les a demandés, la rampe en cours continue, puis le gain reste |
 | premiers champs, ou unité entière | tous les éléments sont muets, et leur mouvement est perdu |
 | HEAD | rien ne peut être décodé |
 | PROGRAMME | rien ne joue, sur tout le flux, même si les échantillons peuvent encore être décodés |
@@ -784,7 +788,7 @@ une coupe peut donc tomber sur n'importe quel échantillon, en recodant une seul
 
 - **Les deux côtés doivent partager** la fréquence, U, B, `tools`, les éléments, les groupes de codage et les
   filtres ; et dans PROGRAMME les grilles, éléments, groupes, présentations (hors mesures, niveau
-  annoncé par la source et niveaux), la cadence et, si des blocs SOURCE y renvoient, les listes de sources.
+  annoncé par la source, suites de gains et niveaux), la cadence et, si des blocs SOURCE y renvoient, les listes de sources.
 - **Réécrire** `index` et `start` des unités déplacées, `total` et `largest_unit`. Si les H des deux côtés
   ne sont pas identiques octet pour octet, garder un HEAD et réécrire les contrôles des unités venues avec l'autre.
 - **Réécrire les contrôles d'une unité** se fait dans cet ordre : `fields_check`, le contrôle de chaque bloc
@@ -1001,7 +1005,7 @@ empreinte FNV-1a 64, sur des échantillons signés de 32 bits petit-boutistes, �
 | CURVES | lu par le décodeur de référence ; écrit seulement par des programmes de test |
 | `level` d'une présentation | écrit par l'encodeur ; le décodeur de référence s'y fie si on lui demande une présentation |
 | Échantillons de 24 bits seulement, mesures à 48 kHz seulement | les 32 bits et les autres fréquences sont des points ouverts |
-| Mode avec perte, dynamique, *trims* et réduction, MP4, moteur de rendu de référence | pas encore définis |
+| Mode avec perte, *trims* et réduction, MP4, moteur de rendu de référence | pas encore définis |
 
 **Brevets.** Rien ne garantit que le format soit libre de tout brevet, en particulier pour la prédiction entre
 éléments, qui peut être laissée de côté (`tools` = 0). Aucun juriste n'a relu le format. `opy-encode` emploie

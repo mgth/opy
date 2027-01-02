@@ -5,6 +5,7 @@
 
 use crate::carrier::{Carrier, Description};
 use crate::choice::Choice;
+use crate::control::Strength;
 use crate::fault::Fault;
 use crate::framing::{self, Framer, Item};
 use crate::logging::{self, info, warning};
@@ -631,11 +632,16 @@ impl FormatBridge for Bridge {
     }
 
     fn supported_drc_modes(&self) -> RVec<RString> {
-        RVec::new()
+        Strength::NAMES.iter().map(|(name, _)| RString::from(*name)).collect()
     }
 
-    fn set_drc_mode(&mut self, _mode: RStr<'_>) -> bool {
-        false
+    fn set_drc_mode(&mut self, mode: RStr<'_>) -> bool {
+        let known = Strength::NAMES.iter().find(|(name, _)| *name == mode.as_str());
+        if let Some(&(_, strength)) = known {
+            self.stream.control(strength);
+            self.carrier.stream().control(strength);
+        }
+        known.is_some()
     }
 
     fn fixed_channel_poses(&self) -> RVec<RChannelPose> {

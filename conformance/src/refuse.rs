@@ -237,6 +237,7 @@ pub fn vectors() -> Vec<Refused> {
     let source = || block(10, &[0, 0, 0]);
     let motion = || block(4, &[0]);
     let curves = || block(6, &[0]);
+    let gains = || block(16, &[0]);
     let before_audio = |block| second(&[audio(0, &[]), block, audio(1, &[])]);
     // A PROGRAMME comes before what needs one, and is alone when it is the block
     // out of place.
@@ -256,6 +257,9 @@ pub fn vectors() -> Vec<Refused> {
     place("second-digest", 14, 1, "", with(&[silent_digest(2), silent_digest(2)]));
     place("digest-before-audio", 14, 1, "before the last AUDIO", before_audio(silent_digest(2)));
     place("digest-in-file", 14, 0, "", whole(vec![silent_digest(2)], vec![]));
+    place("second-gains", 16, 1, "", with(&[gains(), gains()]));
+    place("gains-before-audio", 16, 1, "before the last AUDIO", before_audio(gains()));
+    place("gains-in-file", 16, 0, "", whole(vec![programme(), gains()], vec![]));
     place("curves-before-motion", 6, 1, "", with(&[curves(), motion()]));
     place("motion-before-audio", 4, 1, "before the last AUDIO", before_audio(motion()));
     place("source-before-audio", 10, 1, "before the last AUDIO", before_audio(source()));

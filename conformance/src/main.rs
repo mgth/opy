@@ -15,6 +15,7 @@
 mod common;
 mod damage;
 mod digest;
+mod gains;
 mod level;
 mod refuse;
 mod refuse_metadata;
@@ -111,6 +112,7 @@ fn files() -> BTreeMap<String, Vec<u8>> {
     accepted.extend(scene::vectors());
     accepted.extend(level::accepted());
     accepted.extend(digest::accepted());
+    accepted.extend(gains::accepted());
     refused.extend(level::refused());
     refused.extend(refuse_metadata::vectors());
     let mut out = BTreeMap::new();
@@ -119,6 +121,7 @@ fn files() -> BTreeMap<String, Vec<u8>> {
     };
     let mut damaged = damage::vectors();
     damaged.extend(digest::damaged());
+    damaged.extend(gains::damaged());
     add("RULES.md".into(), table(&accepted, &refused, &damaged).into_bytes());
     let mut list = String::from("# name\treads\tunits\trule\terror\tdefect\n");
     for v in refused {

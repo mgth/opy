@@ -10,7 +10,7 @@ most samples that a unit may have, K those that it has. Here, s is the field `st
 of a UNIT, the position of its first sample in the stream, and `start` alone is that
 of PROGRAMME, the place of the stream against the picture. Other names in `code` are
 Matroska elements. A *skippable block* is one that a version 1 decoder skips: of an
-unknown even type, or GAINS. Rounding to the nearest takes halves up: floor(x +
+unknown even type. Rounding to the nearest takes halves up: floor(x +
 1/2). No WebM profile is defined.
 
 In short: the start of the `.opy` file, up to its first UNIT, is the

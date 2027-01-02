@@ -56,6 +56,7 @@ pub const PROGRAMME: u64 = 2;
 pub const UNIT: u64 = 3;
 const SOURCE: u64 = 10;
 const DIGEST: u64 = 14;
+const GAINS: u64 = 16;
 
 /// Bytes read into the buffer at once, however many the host gives.
 pub const PIECE: usize = 1 << 16;
@@ -1925,7 +1926,7 @@ impl Framer {
         let undecided = matches!(fields, Some(Err(Error::Truncated)));
         let a_unit = matches!(&fields, Some(Ok(unit)) if self.is_possible(unit, self.position));
         let payload = self.position + start;
-        let opaque = code % 2 == 0 && !matches!(code, PROGRAMME | 4 | 6 | DIGEST);
+        let opaque = code % 2 == 0 && !matches!(code, PROGRAMME | 4 | 6 | DIGEST | GAINS);
 
         // One that is longer is not read.
         let long_head = code == HEAD && length > MAX_HEAD as u64;
@@ -2002,8 +2003,10 @@ impl Framer {
             _ if right && self.refused => Step::Block(code, payload..payload + length, end),
             // After a seek, nothing says that a block starts here: the check of one
             // inside a unit is right by chance.
-            (_, 4..=6 | DIGEST) if right && self.first => Step::Bad(Error::NotThisFormat, false),
-            (_, 4..=6 | DIGEST) if right => Step::Defect(Error::MisplacedBlock(code), end),
+            (_, 4..=6 | DIGEST | GAINS) if right && self.first => {
+                Step::Bad(Error::NotThisFormat, false)
+            }
+            (_, 4..=6 | DIGEST | GAINS) if right => Step::Defect(Error::MisplacedBlock(code), end),
             _ if right => Step::Defect(Error::UnknownBlock(code), end),
             // Its length may be wrong, and hide that a unit starts here.
             _ if undecided && !self.ended => Step::More,
