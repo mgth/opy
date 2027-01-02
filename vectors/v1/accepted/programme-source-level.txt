@@ -1,4 +1,4 @@
-# The dialogue level that the source states, alone and beside a measured one.
+# The dialogue level that each of two sources states.
 unit 0 0 2
 samples 0 0 a8c7f832281a39c5
 samples 0 1 a8c7f832281a39c5
@@ -11,7 +11,7 @@ element "" grid 0 object
 element "" grid 0 object
 element "" grid 0 channel 2
 presentation "stated" "" 0 : 0 1 : 5=-2700
-presentation "measured too" "" 0 : 2 : 5=-3100 1=-2450
+presentation "stated too" "" 0 : 2 : 5=-3100
 presentation "both sources" "" 0 : 0 1 2 :
 origin "objects" 0 0 : 0 1
 origin "channels" 0 0 : 2

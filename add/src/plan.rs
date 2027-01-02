@@ -5,7 +5,7 @@
 
 use std::collections::HashSet;
 
-use opy_decoder::{Group, Presentation, Programme, Role, SourceStream};
+use opy_decoder::{Group, Measurement, Presentation, Programme, Role, SourceStream};
 use opy_encoder::block::{self, put_block, put_uv, SIGNATURE};
 use opy_encoder::header::{Header, HIGHEST_LEVEL, MAX_ELEMENTS};
 use opy_encoder::level::{audio_bytes, bounds};
@@ -280,6 +280,7 @@ pub fn plan<'a>(
             .map_err(|e| format!("{}: {e}", starts[file].name))?;
         for presentation in &from.presentations {
             let elements = place(&presentation.elements);
+            let measurements = with_one_stated_level(&presentation.measurements);
             let same = |other: &Presentation| {
                 other.name == presentation.name
                     && other.language.eq_ignore_ascii_case(presentation.language)
@@ -292,7 +293,7 @@ pub fn plan<'a>(
                     let one_of = [origins[index], file].map(|f| given[f].presentations.len() == 1);
                     return Err(same_name(presentation, one_of.contains(&true)));
                 }
-                if known.measurements != presentation.measurements {
+                if known.measurements != measurements {
                     notes.push(format!(
                         "{}: the measurements of the presentation \"{}\" are not those of {}, \
                          which are kept",
@@ -304,6 +305,7 @@ pub fn plan<'a>(
             origins.push(file);
             programme.presentations.push(Presentation {
                 elements,
+                measurements,
                 ..presentation.clone()
             });
         }
@@ -449,6 +451,16 @@ pub fn start(header: &Header, configuration: &[u8]) -> Vec<u8> {
     put_block(&mut start, block::HEAD, &header.write());
     start.extend(configuration);
     start
+}
+
+/// A reader that finds several levels stated by the source goes by the first (6.3), and a
+/// presentation must not have several: the others are left out.
+fn with_one_stated_level(measurements: &[Measurement]) -> Vec<Measurement> {
+    const STATED_BY_THE_SOURCE: u64 = 5;
+    let mut found = false;
+    let keep =
+        |m: &&Measurement| m.kind != STATED_BY_THE_SOURCE || !std::mem::replace(&mut found, true);
+    measurements.iter().filter(keep).copied().collect()
 }
 
 /// Applies what the user states to the only presentation of a file, and to the groups

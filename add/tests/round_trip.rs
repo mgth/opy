@@ -17,7 +17,7 @@ use heard::{stream_of, versions};
 use run::run;
 
 use opy_decoder::Reader;
-use opy_encoder::block::{put_str, put_uv, SOURCE};
+use opy_encoder::block::{put_str, put_sv, put_uv, PROGRAMME, SOURCE};
 use opy_encoder::encoder::Profile;
 use opy_encoder::programme::{Measure, Measurement, Role};
 
@@ -272,6 +272,48 @@ fn stated_levels_stay_with_their_presentation() {
         [(5, -2700), (5, -3100)]
     );
     assert!(found == expected);
+}
+
+/// A file may hold two of them, which the encoder never writes: a reader goes by the
+/// first, and only that one is in the result, with what was measured.
+#[test]
+fn only_the_first_stated_level_is_kept() {
+    let dir = folder("stated_twice");
+    let of = |kind, value| Measurement { kind, value };
+    let mut twice = film("fr", 4, 2).fixed();
+    let range = of(Measure::Range, -2700);
+    let peak = of(Measure::TruePeak, -100);
+    twice.programme.presentations[0].measurements = vec![of(Measure::Stated, -1090), peak, range];
+    let mut written = vec![Measure::Range as u8];
+    put_sv(&mut written, range.value);
+    let file = edited(
+        &twice.stream(),
+        |blocks| {
+            let programme = blocks.iter_mut().find(|b| b.0 == PROGRAMME).unwrap();
+            let places = programme.1.windows(written.len()).enumerate();
+            let places: Vec<_> = places.filter(|(_, w)| *w == written).collect();
+            assert_eq!(places.len(), 1);
+            let at = places[0].0;
+            programme.1[at] = Measure::Stated as u8;
+        },
+        |_, _| {},
+    );
+    let read_back = |file: &[u8]| -> Vec<(u64, i64)> {
+        let first = versions(file).swap_remove(0);
+        let values = first.measurements.iter();
+        values.map(|m| (m.kind, m.value)).collect()
+    };
+    assert_eq!(read_back(&file), [(5, -1090), (3, -100), (5, -2700)]);
+    write(dir.join("a.opy"), file).unwrap();
+    write(dir.join("b.opy"), film("en", 4, 2).fixed().stream()).unwrap();
+    for files in [["a.opy", "b.opy"], ["b.opy", "a.opy"]] {
+        run(&dir, &[&["--force", "-o", "out.opy"][..], &files].concat()).unwrap();
+        let out = versions(&read(dir.join("out.opy")).unwrap());
+        let mut found: Vec<_> = out.iter().filter(|v| v.measurements[0].kind == 5).collect();
+        let found = found.pop().unwrap();
+        let values = found.measurements.iter().map(|m| (m.kind, m.value));
+        assert_eq!(values.collect::<Vec<_>>(), [(5, -1090), (3, -100)]);
+    }
 }
 
 /// Each file has its version, and the film without voices: that one is stored once, also

@@ -1034,7 +1034,7 @@ fn programmes() -> Vec<Accepted> {
     ));
 
     // A presentation may have the level of the source that it plays whole and alone: one
-    // of objects, which is not measured, and one of channels, which may be.
+    // of objects and one of channels.
     let mut programme = objects(vec![ROOM], &[0, 0]);
     let centre = Kind::Channel { label: 2, pose: None };
     programme.elements.push(element(centre, 0, ""));
@@ -1048,13 +1048,13 @@ fn programmes() -> Vec<Accepted> {
     };
     programme.presentations = vec![
         stated("stated", vec![0, 1], vec![measured(5, -2700)]),
-        stated("measured too", vec![2], vec![measured(5, -3100), measured(1, -2450)]),
+        stated("stated too", vec![2], vec![measured(5, -3100)]),
         stated("both sources", vec![0, 1, 2], vec![]),
     ];
     out.push(film(programme, &[]).vector(
         "programme-source-level",
         &["6.3-presentations", "6.3-source-level"],
-        "The dialogue level that the source states, alone and beside a measured one.",
+        "The dialogue level that each of two sources states.",
     ));
 
     // Labels 0 to 31, 255 and 256; those that are not listed are read as
