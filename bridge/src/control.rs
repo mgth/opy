@@ -25,26 +25,58 @@ impl Strength {
     ];
 }
 
-/// The gain goes in a straight line to `to`, from the value it has.
-#[derive(Debug, Clone, Copy, Default)]
+/// Longest frame during a ramp, in samples. The host adds small steps in `f32`: each frame
+/// ends on the right gain, so that what it rounds does not add up.
+const LONGEST: u32 = 256;
+
+/// The gain from a sample of the unit on: `total` samples from `from` to `to`, of which
+/// `over` are over there.
+#[derive(Debug, Clone, Copy)]
 struct Step {
-    /// Sample of the unit.
     time: u32,
-    ramp: u32,
-    to: f32,
+    from: f64,
+    to: f64,
+    total: u32,
+    over: u32,
 }
 
-#[derive(Debug, Default)]
+impl Step {
+    fn rest(gain: f64) -> Self {
+        Step { time: 0, from: gain, to: gain, total: 0, over: 0 }
+    }
+
+    /// The gain after `over` samples of the ramp.
+    fn after(&self, over: u32) -> f64 {
+        match over < self.total {
+            true => self.from + (self.to - self.from) * f64::from(over) / f64::from(self.total),
+            false => self.to,
+        }
+    }
+
+    /// That of the sample before `time`, a sample of the unit.
+    fn before(&self, time: u32) -> f64 {
+        self.after(self.over.saturating_add(time - self.time))
+    }
+
+    /// Where its ramp ends.
+    fn end(&self) -> u32 {
+        self.time.saturating_add(self.total.saturating_sub(self.over))
+    }
+}
+
+#[derive(Debug)]
 pub struct Control {
     pub strength: Strength,
     /// The sequences of the presentation, light then strong.
     sequences: [Option<u64>; 2],
     /// Of the unit being played, in time order. The first one is at its start.
     steps: Vec<Step>,
-    /// Where the last unit followed ends, if the host has its gain.
-    told: Option<u64>,
-    /// The samples of the unit being played.
-    length: u32,
+    /// The first sample needs a frame of its own, which gives its gain at once.
+    jumps: bool,
+    /// What goes on after the unit being played.
+    next: Step,
+    /// The gain of the host after it, if it is known.
+    told: Option<f64>,
 }
 
 impl Control {
@@ -53,111 +85,112 @@ impl Control {
             let mut all = presentation?.gains.iter();
             all.find(|gains| gains.strength == strength).map(|gains| gains.sequence)
         };
-        Control { sequences: [of(1), of(2)], ..Control::default() }
+        Control {
+            strength: Strength::Off,
+            sequences: [of(1), of(2)],
+            steps: Vec::new(),
+            jumps: false,
+            next: Step::rest(1.0),
+            told: None,
+        }
     }
 
     /// Reads the gains of a unit, and adds to `cuts` where a frame must start.
-    /// `position`: where the unit was expected.
-    pub fn follow(
-        &mut self,
-        unit: &Unit,
-        position: Option<u64>,
-        cuts: &mut Vec<u32>,
-    ) -> Result<(), Error> {
-        cuts.clear();
-        self.steps.clear();
-        self.length = unit.count as u32;
+    pub fn follow(&mut self, unit: &Unit, cuts: &mut Vec<u32>) -> Result<(), Error> {
         let [light, strong] = self.sequences;
         let sequence = match self.strength {
             Strength::Off => None,
             Strength::Light => light,
             Strength::Strong => strong.or(light),
         };
-        let Some(sequence) = sequence else {
-            self.told = None;
-            return Ok(());
-        };
-        let follows = self.told.is_some() && position == Some(unit.start) && self.told == position;
-        self.told = Some(unit.start + unit.count as u64);
-        let Some(gains) = unit.gains(sequence)? else {
-            self.steps.push(Step { time: 0, ramp: 0, to: 1.0 });
-            return Ok(());
-        };
-        let to = factor(gains.scale, gains.code);
-        let [total, elapsed, from] = gains.ramping.unwrap_or([1, 1, 0]);
-        let mut start = Step { time: 0, ramp: (total - elapsed) as u32, to };
-        // That of the sample before.
-        let mut before = to;
-        if start.ramp > 0 {
-            let from = from as f32 / (1 << 24) as f32;
-            before = from + (to - from) * elapsed as f32 / total as f32;
+        let gains = sequence.map_or(Ok(None), |sequence| unit.gains(sequence))?;
+        self.steps.clear();
+        let mut last = Step::rest(1.0);
+        if let Some(gains) = gains {
+            last = Step::rest(factor(gains.scale, gains.code));
+            if let Some([total, over, from]) = gains.ramping {
+                let from = from as f64 / f64::from(1 << 24);
+                last = Step { from, total: total as u32, over: over as u32, ..last };
+            }
+            for event in gains.events() {
+                let (time, to) = (event.time as u32, factor(gains.scale, event.code));
+                // One on sample 0 ends what the state says.
+                if time > 0 {
+                    self.steps.push(last);
+                }
+                last = Step { time, from: last.before(time), to, total: event.ramp, over: 0 };
+            }
         }
-        let mut events = gains
-            .events()
-            .map(|event| Step {
-                time: event.time as u32,
-                ramp: event.ramp,
-                to: factor(gains.scale, event.code),
-            })
-            .peekable();
-        // An event on sample 0 ends what the state says.
-        if let Some(event) = events.next_if(|event| event.time == 0) {
-            start = event;
-        }
-        if !follows && start.ramp > 0 {
-            // The host takes a value at once only where no ramp leads to it.
-            let now = before + (start.to - before) / start.ramp as f32;
-            self.steps.push(Step { time: 0, ramp: 0, to: now });
-            start = Step { time: 1, ramp: start.ramp - 1, ..start };
-        }
-        // An event on sample 1 comes after it, and counts.
-        self.steps.push(start);
-        self.steps.extend(events);
-        cuts.extend(self.steps.iter().map(|step| step.time));
+        self.steps.push(last);
+        self.plan(unit.count as u32, cuts);
         Ok(())
+    }
+
+    /// The host may have another gain than the one it was told.
+    pub fn tell_again(&mut self) {
+        self.told = None;
     }
 
     /// What comes next may be from elsewhere.
     pub fn forget(&mut self) {
-        self.steps.clear();
-        self.told = None;
+        (self.next, self.told) = (Step::rest(1.0), None);
     }
 
     /// Nothing is known of the gains of the `count` samples that come: the ramp under way
     /// continues, then holds.
     pub fn hold(&mut self, count: u32, cuts: &mut Vec<u32>) {
-        cuts.clear();
-        let last = self.steps.last().copied().filter(|_| self.strength != Strength::Off);
         self.steps.clear();
-        self.steps.extend(last.map(|step| Step {
-            time: 0,
-            ramp: (step.time + step.ramp).saturating_sub(self.length),
-            ..step
-        }));
-        self.length = count;
-        self.told = None;
+        self.steps.push(match self.strength {
+            Strength::Off => Step::rest(1.0),
+            _ => self.next,
+        });
+        self.plan(count, cuts);
     }
 
-    /// Tells the host, with the frames of the unit followed last.
+    /// Where frames must start in a unit of `count` samples, and what comes after it.
+    fn plan(&mut self, count: u32, cuts: &mut Vec<u32>) {
+        cuts.clear();
+        let first = self.steps[0];
+        let before = first.before(0);
+        // What is stated of a ramp is rounded.
+        let has_it = self.told.is_some_and(|told| (told - before).abs() <= 1e-6 * told.max(1.0));
+        self.jumps = !has_it && first.end() > 0;
+        cuts.extend(self.jumps.then_some(1));
+        let ends = self.steps.iter().skip(1).map(|step| step.time).chain([count]);
+        for (step, end) in self.steps.iter().zip(ends) {
+            let ramp = step.end().min(end);
+            cuts.extend((step.time..ramp).step_by(LONGEST as usize));
+            cuts.push(ramp);
+        }
+        let last = self.steps[self.steps.len() - 1];
+        let over = last.over.saturating_add(count - last.time);
+        self.next = Step { time: 0, over, ..last };
+        self.told = Some(self.next.before(0));
+    }
+
+    /// Tells the host, with the frames of the unit followed last. It has the gain of a
+    /// frame at the end of it.
     pub fn apply(&self, frames: &mut [RDecodedFrame]) {
-        let mut start = 0;
+        let (mut start, mut at) = (0, 0);
         for frame in frames {
-            let step = self.steps.iter().rev().find(|step| step.time <= start);
-            if let Some(step) = step {
-                frame.drc_gain = step.to;
-                frame.drc_ramp_duration = (step.time + step.ramp).saturating_sub(start);
+            let end = start + frame.sample_count;
+            while self.steps.get(at + 1).is_some_and(|next| next.time <= start) {
+                at += 1;
             }
-            start += frame.sample_count;
+            let step = &self.steps[at];
+            frame.drc_gain = step.before(end) as f32;
+            let ramps = start < step.end() && !(self.jumps && start == 0);
+            frame.drc_ramp_duration = if ramps { frame.sample_count } else { 0 };
+            start = end;
         }
     }
 }
 
-fn factor(scale: GainScale, code: i64) -> f32 {
+fn factor(scale: GainScale, code: i64) -> f64 {
     let value = |per: u32| code as f64 / f64::from(per);
-    let factor = match scale {
+    match scale {
         GainScale::Octaves(per) => value(per).exp2(),
         GainScale::Decibels(per) => 10f64.powf(value(per) / 20.0),
         GainScale::Factors(per) => value(per),
-    };
-    factor as f32
+    }
 }

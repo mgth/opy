@@ -63,7 +63,7 @@ pub struct SceneWriter {
     unit: usize,
     /// Its events, and the state each element had before them.
     records: Vec<Record>,
-    /// SOURCE blocks of each unit.
+    /// SOURCE blocks of each unit, and its GAINS.
     data: Vec<Vec<u8>>,
     /// Date of the last statement.
     last_state: u64,
@@ -301,6 +301,17 @@ impl SceneWriter {
         Ok(())
     }
 
+    /// The GAINS block of a unit.
+    pub(crate) fn gains(&mut self, unit: u64, payload: &[u8]) -> Result<(), Error> {
+        charge(&mut self.budget, 2, payload.len() + 16)?;
+        let blocks = &mut self.data[unit as usize];
+        blocks
+            .try_reserve(payload.len() + 16)
+            .map_err(|_| out_of_memory())?;
+        put_block(blocks, block::GAINS, payload);
+        Ok(())
+    }
+
     pub fn finish(self) -> Result<Scene, Error> {
         Ok(self.finish_and_compare()?.0)
     }
@@ -523,6 +534,9 @@ mod tests {
         // Source data.
         let mut writer = within(1000, 1).unwrap();
         assert!(refused(writer.data(0, "t", 0, &[0; 1000])));
+        // Gains.
+        let mut writer = within(1000, 1).unwrap();
+        assert!(refused(writer.gains(0, &[0; 1000])));
         let mut writer = within(10_000, 1).unwrap();
         assert!(refused((0..100).try_for_each(|_| writer.data(
             0,

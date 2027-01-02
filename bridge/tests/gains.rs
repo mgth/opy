@@ -5,8 +5,8 @@
 
 mod common;
 
-use bridge_api::RDecodedFrame;
-use common::bursts::{all_whole, epoch, first_sound, play_bursts, SLOT, USUAL};
+use bridge_api::{RDecodedFrame, RPushResult};
+use common::bursts::{all_whole, arrived, epoch, first_sound, play_bursts, Came, SLOT, USUAL};
 use common::format::writer::*;
 use common::format::*;
 use common::*;
@@ -106,16 +106,19 @@ fn stream_of(light: Words, with_gains: bool) -> Vec<u8> {
     file(&head_payload(0, UNIT, 64, 6 * UNIT, 1), &blocks)
 }
 
-/// What the engine makes of the frames.
+/// What the engine makes of the frames, in its arithmetic.
 fn heard(frames: &[RDecodedFrame]) -> Vec<f64> {
-    let (mut gains, mut now) = (vec![], 1.0);
+    let (mut gains, mut now) = (vec![], 1f32);
     for frame in frames {
-        let to = f64::from(frame.drc_gain);
         let mut left = frame.drc_ramp_duration;
         for _ in 0..frame.sample_count {
-            now += (to - now) / f64::from(left.max(1));
-            left = left.saturating_sub(1);
-            gains.push(now);
+            if left > 0 {
+                now += (frame.drc_gain - now) / left as f32;
+                left -= 1;
+            } else {
+                now = frame.drc_gain;
+            }
+            gains.push(f64::from(now));
         }
     }
     gains
@@ -132,7 +135,8 @@ fn play_as(mode: &str, data: &[u8]) -> Vec<RDecodedFrame> {
 fn same(heard: &[f64], expected: &[f64]) {
     assert_eq!(heard.len(), expected.len());
     for (t, (got, expected)) in heard.iter().zip(expected).enumerate() {
-        assert!((got - expected).abs() < 1e-6, "sample {t}: {got}, not {expected}");
+        // That of the test vectors.
+        assert!((got - expected).abs() < 2e-5, "sample {t}: {got}, not {expected}");
     }
 }
 
@@ -166,6 +170,105 @@ fn a_player_may_begin_at_any_unit() {
             let got = heard(&play_as("standard/line", &data));
             same(&got, &law(words, 6 * UNIT)[first * UNIT as usize..]);
         }
+    }
+}
+
+/// The host has a gain that is not the one that the next unit starts from: of another
+/// sequence, of another stream, or none.
+#[test]
+fn a_change_between_units_gives_the_gain_again() {
+    let file = stream(true);
+    let (header, units) = header_and_units(&file);
+    let wanted = law(LIGHT, 6 * UNIT);
+    for before in ["heavy/RF", "Off"] {
+        let mut bridge = new_bridge(false);
+        assert!(bridge.set_drc_mode(before.into()));
+        let mut frames = play_by(&mut bridge, &[header, units[0]].concat(), usize::MAX);
+        assert!(bridge.set_drc_mode("standard/line".into()));
+        frames.extend(play_by(&mut bridge, &units[1..].concat(), usize::MAX));
+        same(&heard(&frames)[UNIT as usize..], &wanted[UNIT as usize..]);
+    }
+    let other = stream_of(ON_UNITS, true);
+    let joined = [header, header_and_units(&other).1[0], &units[1..].concat()].concat();
+    let got = heard(&play_as("standard/line", &joined));
+    same(&got[UNIT as usize..], &wanted[UNIT as usize..]);
+}
+
+/// The host drops the sound that comes with an error, and its gains.
+#[test]
+fn a_gain_that_was_dropped_is_given_again() {
+    // Under way all along.
+    let words: Words = &[(0, 6 * 1024, 1024)];
+    let file = stream_of(words, true);
+    let (header, units) = header_and_units(&file);
+    let mut bridge = new_bridge(true);
+    assert!(bridge.set_drc_mode("standard/line".into()));
+    let mut damaged = block(20, &[0; 40]);
+    damaged[9] ^= 1;
+    let first = [header, units[0]].concat();
+    let second = [&units[1..3].concat(), &damaged[..]].concat();
+    let results =
+        [first, second, units[3].into(), units[4..].concat()].map(|data| push(&mut bridge, &data));
+    let heard_at_all = results.iter().map(|result| result.error_message.is_empty());
+    assert_eq!(heard_at_all.collect::<Vec<_>>(), [true, false, false, true]);
+    let [first, .., last] = results;
+    let got = heard(&first.frames.into_iter().chain(last.frames).collect::<Vec<_>>());
+    same(&got[UNIT as usize..], &law(words, 6 * UNIT)[4 * UNIT as usize..]);
+}
+
+/// The first steps of such a ramp are too small for the host to add them.
+#[test]
+fn a_long_ramp_moves() {
+    let words: Words = &[(0, 1 << 25, 1024)];
+    let got = heard(&play_as("standard/line", &stream_of(words, true)));
+    same(&got, &law(words, 6 * UNIT));
+}
+
+/// Sound that a link passes over, a pause, and sound that the host drops, leave it with
+/// another gain.
+#[test]
+fn a_link_gives_the_gain_again() {
+    let file = stream_of(LIGHT, true);
+    let light = law(LIGHT, 6 * UNIT);
+    // The gain on each sample of the slots, `NAN` where the host has none.
+    let play = |bursts: &[Came]| -> Vec<f64> {
+        let mut bridge = new_bridge(true);
+        assert!(bridge.set_drc_mode("standard/line".into()));
+        let results = play_bursts(&mut bridge, bursts);
+        // In strict mode, it drops the sound that comes with an error.
+        let is_heard =
+            |result: &&RPushResult| result.error_message.is_empty() && !result.frames.is_empty();
+        let slots: Vec<_> = results.iter().flat_map(|result| [is_heard(&result); SLOT]).collect();
+        let frames = results.into_iter().filter(|result| is_heard(&result));
+        let frames: Vec<_> = frames.flat_map(|result| result.frames).collect();
+        let (slots, mut gains) = (slots.into_iter(), heard(&frames).into_iter());
+        slots.map(|is_heard| if is_heard { gains.next().unwrap() } else { f64::NAN }).collect()
+    };
+    let check = |got: &[f64], start: usize, bursts: &[Came]| {
+        let samples = arrived(bursts).into_iter().flatten().filter(|&sample| sample >= start);
+        let pairs = samples.map(|sample| (got[sample - start], light[sample]));
+        let (got, wanted): (Vec<_>, Vec<_>) = pairs.filter(|pair| !pair.0.is_nan()).unzip();
+        assert!(got.len() > 2000);
+        same(&got, &wanted);
+    };
+    // From inside a ramp.
+    let settings = Settings { start: (0, 250), flush: true, ..Settings::new(USUAL, 1) };
+    let (sent, summary) = epoch(&file, settings);
+    let sent = all_whole(&sent);
+    check(&play(&sent)[first_sound(&summary)..], 250, &sent);
+    let (sent, summary) = epoch(&file, Settings::new(USUAL, 1));
+    let (sent, first) = (all_whole(&sent), first_sound(&summary));
+    for n in first / SLOT..(first + light.len()) / SLOT {
+        // A burst that comes twice: a slot of silence.
+        let twice = [&sent[..=n], &sent[n..]].concat();
+        let mut got = play(&twice);
+        got.drain((n + 1) * SLOT..(n + 2) * SLOT);
+        check(&got[first..], 0, &sent);
+        // A damaged one: two errors.
+        let mut damaged = sent.clone();
+        let Came::Whole(burst) = damaged[n].clone() else { unreachable!() };
+        damaged[n] = Came::Damaged(burst);
+        check(&play(&damaged)[first..], 0, &damaged);
     }
 }
 

@@ -296,6 +296,22 @@ impl Programme {
             if let Some(value) = values.find(|value| !signed.contains(value)) {
                 return Err(format!("presentation {i}: a measurement of {value}"));
             }
+            for (k, gains) in presentation.gains.iter().enumerate() {
+                let GainUse {
+                    sequence, strength, ..
+                } = *gains;
+                if sequence > MAX_UV || strength > 2 {
+                    return Err(format!(
+                        "presentation {i}: gain sequence {sequence} of strength {strength}"
+                    ));
+                }
+                let before = &presentation.gains[..k];
+                if strength > 0 && before.iter().any(|other| other.strength == strength) {
+                    return Err(format!(
+                        "presentation {i}: two gain sequences of strength {strength}"
+                    ));
+                }
+            }
         }
         for (i, source) in self.sources.iter().enumerate() {
             let missing = |&&e: &&u8| usize::from(e) >= elements;
@@ -445,6 +461,10 @@ impl Programme {
                 2 * presentation.measurements.len(),
                 size_of::<Measurement>(),
             )?;
+            for gains in &presentation.gains {
+                charge_item::<Option<GainUse>>(budget)?;
+                budget.charge(1, gains.label.len())?;
+            }
         }
         for source in &self.sources {
             charge_item::<SourceStream>(budget)?;
@@ -995,7 +1015,13 @@ mod tests {
                 elements,
                 measurements,
                 level: 2,
-                gains: vec![],
+                gains: [(3, 1), (4, 2), (MAX_UV, 0), (0, 0)]
+                    .map(|(sequence, strength)| GainUse {
+                        sequence,
+                        strength,
+                        label: "nuit".into(),
+                    })
+                    .into(),
             });
         }
         full
@@ -1020,7 +1046,7 @@ mod tests {
     #[test]
     fn what_the_format_cannot_state() {
         assert_eq!(full().check(), Ok(()));
-        let changes: [fn(&mut Programme); 14] = [
+        let changes: [fn(&mut Programme); 17] = [
             |p| p.elements.clear(),
             |p| p.grid.gain = 0,
             |p| p.start = 1 << 62,
@@ -1036,6 +1062,9 @@ mod tests {
             |p| p.presentations[0].elements = vec![0, 1],
             |p| p.presentations[0].elements.clear(),
             |p| p.elements[0].kind = Kind::Channel(Label::UNKNOWN),
+            |p| p.presentations[0].gains[2].sequence = MAX_UV + 1,
+            |p| p.presentations[0].gains[2].strength = 3,
+            |p| p.presentations[0].gains[2].strength = 1,
         ];
         for (i, change) in changes.iter().enumerate() {
             let mut changed = full();

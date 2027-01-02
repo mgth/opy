@@ -3,7 +3,7 @@
 
 //! The GAINS block (section 9a): what a source states of its dynamic range control.
 
-use crate::block::{put_block, put_sv, put_uv, GAINS};
+use crate::block::{put_sv, put_uv};
 use crate::units::{Place, Units};
 
 /// What the codes of a sequence count. The decoder reads them alike.
@@ -37,8 +37,6 @@ pub struct Sequence {
 
 /// Most sequences.
 pub const MOST: u64 = 16;
-/// Highest gain, as a factor.
-const HIGHEST: f64 = 256.;
 /// Closest two gains of a sequence, in samples.
 pub const CLOSEST: u64 = 32;
 /// Longest ramp, in samples.
@@ -62,21 +60,43 @@ impl Sequence {
             return Err(format!("{} codes in one", self.per));
         }
         for word in &self.words {
-            let factor = self.factor(word.code);
-            if word.code.unsigned_abs() >= 1 << 31 || !(0. ..=HIGHEST).contains(&factor) {
+            let lowest = match self.measure {
+                Measure::Factor => 0,
+                _ => -(1 << 31),
+            };
+            if !(lowest..=self.highest()).contains(&word.code) {
+                let factor = self.factor(word.code);
                 return Err(format!("a gain of {factor} at sample {}", word.at));
             }
             if word.ramp > LONGEST {
                 return Err(format!("a ramp of {} samples", word.ramp));
             }
         }
-        if let Some(two) = self.words.windows(2).find(|w| w[1].at < w[0].at + CLOSEST) {
+        let is_far = |w: &[Word]| {
+            let apart = w[1].at.checked_sub(w[0].at);
+            apart.is_some_and(|apart| apart >= CLOSEST)
+        };
+        if let Some(two) = self.words.windows(2).find(|w| !is_far(w)) {
             return Err(format!(
                 "a gain at sample {} after one at sample {}: they must be {CLOSEST} samples apart",
                 two[1].at, two[0].at
             ));
         }
         Ok(())
+    }
+
+    /// The code of a gain of 256, the highest, rounded down.
+    fn highest(&self) -> i64 {
+        let per = i64::from(self.per);
+        match self.measure {
+            Measure::Octave => 8 * per,
+            // 48.16479930623699 dB: enough decimals for every `per`.
+            Measure::Decibel => {
+                let more = 16_479_930_623_699 * u64::from(self.per) / 100_000_000_000_000;
+                48 * per + more as i64
+            }
+            Measure::Factor => 256 * per,
+        }
     }
 
     /// The code of a gain of 1.
@@ -112,9 +132,14 @@ impl State {
     }
 }
 
-/// The GAINS block of each unit, empty where every gain is 1 throughout. The number of
-/// a sequence is its place in the list.
-pub fn blocks(sequences: &[Sequence], units: &Units) -> Vec<Vec<u8>> {
+/// Gives `keep` the number of each unit that has gains, and the payload of its GAINS block.
+/// The others have none: every gain is 1 throughout. The number of a sequence is its place in
+/// the list.
+pub fn blocks<E>(
+    sequences: &[&Sequence],
+    units: &Units,
+    mut keep: impl FnMut(u64, &[u8]) -> Result<(), E>,
+) -> Result<(), E> {
     let mut states: Vec<_> = sequences
         .iter()
         .map(|sequence| State {
@@ -128,7 +153,6 @@ pub fn blocks(sequences: &[Sequence], units: &Units) -> Vec<Vec<u8>> {
         .iter()
         .map(|s| s.words.iter().peekable())
         .collect();
-    let mut blocks = vec![];
     for unit in 0..units.count() {
         let Some(Place { start, count, .. }) = units.place(unit) else {
             break;
@@ -180,14 +204,32 @@ pub fn blocks(sequences: &[Sequence], units: &Units) -> Vec<Vec<u8>> {
             records.extend(record);
             stated += 1;
         }
-        let mut block = vec![];
         if stated > 0 {
             let mut payload = vec![];
             put_uv(&mut payload, stated);
             payload.extend(records);
-            put_block(&mut block, GAINS, &payload);
+            keep(unit, &payload)?;
         }
-        blocks.push(block);
     }
-    blocks
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Against 160 log10(2) with 30 decimals, for every `per`: the decoder refuses more.
+    #[test]
+    fn the_highest_number_of_decibels_is_exact() {
+        const DECIBELS: u128 = 48_164_799_306_236_991_234_198_223_155_919;
+        for per in 1..=1_000_000 {
+            let sequence = Sequence {
+                measure: Measure::Decibel,
+                per,
+                words: vec![],
+            };
+            let most = u128::from(per) * DECIBELS / 10u128.pow(30);
+            assert_eq!(sequence.highest() as u128, most, "{per}");
+        }
+    }
 }

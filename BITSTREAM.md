@@ -20,7 +20,7 @@ player may go on after damage, under the rules of section 11.
 | Motion and curves (sections 7 and 8) | read by the reference decoder; motion written by the [encoder](encoder/), curves only by test programs: the tests of the decoder and the generator of the test vectors |
 | Programme description, source data (sections 6 and 9) | read by the reference decoder; written by the encoder, with measurements for the presentations of fixed channels |
 | The dialogue level stated by the source (6.3, kind 5), decided on 2027-01-02 | written by the encoder; given by the reference decoder; handed over by the bridge; a test vector |
-| The dynamic range control of the source (6.3 and 9a), decided on 2027-01-02 | written by the encoder from TrueHD and E-AC-3; read by the reference decoder; handed over by the bridge; `opy-add` refuses a file that has some; test vectors |
+| The dynamic range control of the source (6.3 and 9a), decided on 2027-01-02 | written by the encoder from the metadata of the source; read by the reference decoder; handed over by the bridge; `opy-add` refuses a file that has some; test vectors |
 | DIGEST (5.8), decided on 2026-12-25 | written by the encoder, compared by the reference decoder, kept by the program that joins versions; test vectors |
 | The `level` of a presentation (6.3, section 10), decided on 2026-12-25 | written by the encoder and by the program that joins versions; a decoder can go by it, as the reference decoder does if asked for a presentation; test vectors. The bridge goes by the level of HEAD alone |
 

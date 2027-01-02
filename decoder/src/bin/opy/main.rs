@@ -149,10 +149,7 @@ fn info(path: &str, out: &mut StdoutLock) -> Result<()> {
                 BlockType::Curves => curves += 1,
                 BlockType::Source => source += 1,
                 BlockType::Digest => digest += 1,
-                BlockType::Gains => {
-                    unit.gains(0)?; // checks them all
-                    gains += 1;
-                }
+                BlockType::Gains => gains += 1,
                 BlockType::Skipped => skipped += 1,
                 _ => {}
             }

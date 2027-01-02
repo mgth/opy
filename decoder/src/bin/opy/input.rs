@@ -503,8 +503,10 @@ fn parse<'a>(data: &'a [u8], head: &Head) -> std::result::Result<(Unit<'a>, usiz
 
 /// Refuses metadata in a stream without PROGRAMME.
 fn needs_no_programme(unit: &Unit) -> std::result::Result<(), Error> {
-    unit.motion(None)?;
-    unit.sources(None).try_for_each(|source| source.map(drop))
+    match unit.needs_programme() {
+        true => Err(Error::MissingProgramme),
+        false => Ok(()),
+    }
 }
 
 /// Reads the metadata of a unit for their errors.
@@ -515,6 +517,7 @@ pub fn check_metadata(
 ) -> std::result::Result<(), Error> {
     unit.motion(programme)?;
     unit.curves(head)?;
+    unit.gains(0)?; // whatever the sequence, it reads them all
     unit.sources(programme).try_for_each(|source| source.map(drop))
 }
 

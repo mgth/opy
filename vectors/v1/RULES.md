@@ -146,7 +146,7 @@ Written by `conformance/`: do not edit. Each rule of [BITSTREAM.md](../../BITSTR
 | 11.motion-unknown | but only for one unit, and not from the start: silence then | motion-damaged-twice, motion-damaged-first, motion-after-lost-unit, still-sounds-damaged, still-length-damaged |  |  |
 | 11.curves | without CURVES, the base ramps | curves-damaged |  |  |
 | 11.source | source data has no effect | source-damaged |  |  |
-| 11.gains | without GAINS, or in a unit damaged anywhere, the ramp of a gain goes on, then holds | gains-damaged, gains-beside-damage, gains-twice |  |  |
+| 11.gains | in a unit damaged anywhere, GAINS is not read: the ramp of a gain goes on, then holds | gains-damaged, gains-beside-damage, gains-twice |  |  |
 | 11.digest | without its DIGEST, or with an invalid one, a unit loses nothing | digest-damaged, digest-invalid |  |  |
 | 11.contradicted | a sound that a right DIGEST contradicts is lost, as invalid data is | digest-contradicts, reference-contradicted |  |  |
 | 11.fields | with a wrong `fields_check`, the whole unit is lost | motion-after-lost-unit, fields-damaged |  |  |

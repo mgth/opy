@@ -137,15 +137,26 @@ impl<'a> Gains<'a> {
 
 fn code(fields: &mut Fields, scale: GainScale) -> Result<i64, Error> {
     let code = fields.sv()?;
-    // 256 at most: 8 octaves, or 48.1648 dB.
-    let (least, most) = match scale {
-        GainScale::Octaves(per) => (i64::MIN, 8 * i64::from(per)),
-        GainScale::Decibels(per) => (i64::MIN, 48_164_799_306 * i64::from(per) / 1_000_000_000),
-        GainScale::Factors(per) => (0, 256 * i64::from(per)),
+    let least = match scale {
+        GainScale::Factors(_) => 0,
+        _ => i64::MIN,
     };
     match code {
-        code if (least..=most).contains(&code) => Ok(code),
+        code if (least..=highest(scale)).contains(&code) => Ok(code),
         _ => Err(GAINS),
+    }
+}
+
+/// The code of a gain of 256, rounded down.
+fn highest(scale: GainScale) -> i64 {
+    match scale {
+        GainScale::Octaves(per) => 8 * i64::from(per),
+        // 48.16479930623699 dB: enough decimals for every `per`.
+        GainScale::Decibels(per) => {
+            let more = 16_479_930_623_699 * u64::from(per) / 100_000_000_000_000;
+            48 * i64::from(per) + more as i64
+        }
+        GainScale::Factors(per) => 256 * i64::from(per),
     }
 }
 
@@ -168,6 +179,16 @@ mod tests {
             (GainScale::Factors(16), 4096),
         ] {
             assert!(read(scale, 2 * highest) && !read(scale, 2 * highest + 2), "{scale:?}");
+        }
+    }
+
+    /// Against 160 log10(2) with 30 decimals, for every `per`.
+    #[test]
+    fn the_highest_number_of_decibels_is_exact() {
+        const DECIBELS: u128 = 48_164_799_306_236_991_234_198_223_155_919;
+        for per in 1..=1_000_000 {
+            let most = u128::from(per) * DECIBELS / 10u128.pow(30);
+            assert_eq!(highest(GainScale::Decibels(per)) as u128, most, "{per}");
         }
     }
 }

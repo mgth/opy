@@ -245,6 +245,7 @@ impl Player {
         self.out.declare = true;
         self.out.new_segment |= new_segment;
         self.out.scene.start_again();
+        self.control.tell_again();
     }
 
     /// Where a unit stands.
@@ -321,7 +322,7 @@ impl Player {
             // The host may have gone on with what is no longer true.
             self.out.scene.start_again();
         }
-        self.control.follow(&unit, self.position, &mut self.out.scene.control)?;
+        self.control.follow(&unit, &mut self.out.scene.control)?;
         self.out.scene.plan(Course::Stated(motion.as_ref()), unit.count as u32, unit.start)?;
         let decoded = self.decoder.decode(&unit)?;
         let samples = chosen_samples(&self.channels, |element| decoded.samples(element));

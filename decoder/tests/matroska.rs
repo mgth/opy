@@ -763,6 +763,8 @@ fn extract_checks_the_metadata() {
         (std::slice::from_ref(&programme), &[block(4, &[0]), source()], "SOURCE"),
         (none, &[source()], "without a programme"),
         (none, &[motion], "without a programme"),
+        (none, &[block(16, &[0])], "without a programme"),
+        (std::slice::from_ref(&programme), &[block(16, &[17])], "GAINS"),
     ] {
         let blocks = |more: &[Vec<u8>]| [&[audio(0, &[])], more].concat();
         let units = [unit(0, 0, 600, 0, &blocks(&[])), unit(1, 600, 600, 0, &blocks(last))];

@@ -298,7 +298,9 @@ Some things differ from reading a whole file:
   the source (kind 5).
 - If the host asks for less dynamic range (`standard/line` or `heavy/RF`), it is told the light
   or the strong gains of the presentation (section 9a), and applies them. Without strong ones,
-  the light ones serve for both. Frames are cut where a gain starts.
+  the light ones serve for both. Frames are cut where a gain starts, and last 256 samples at
+  most during a ramp. A host whose gain is another one, or unknown, gets the right one with a
+  frame of one sample.
 
 ## What `bridge_api` 0.6 cannot say
 

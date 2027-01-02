@@ -236,7 +236,7 @@ pub const RULES: &[Rule] = &[
     rule("11.motion-unknown", "but only for one unit, and not from the start: silence then"),
     rule("11.curves", "without CURVES, the base ramps"),
     rule("11.source", "source data has no effect"),
-    rule("11.gains", "without GAINS, or in a unit damaged anywhere, the ramp of a gain goes on, then holds"),
+    rule("11.gains", "in a unit damaged anywhere, GAINS is not read: the ramp of a gain goes on, then holds"),
     rule("11.digest", "without its DIGEST, or with an invalid one, a unit loses nothing"),
     rule("11.contradicted", "a sound that a right DIGEST contradicts is lost, as invalid data is"),
     rule("11.fields", "with a wrong `fields_check`, the whole unit is lost"),

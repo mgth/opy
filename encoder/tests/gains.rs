@@ -96,7 +96,22 @@ fn the_words_of_the_source_are_copied() {
     );
 }
 
-/// E-AC-3 gives the gain itself, in the blocks where it changes.
+/// Nothing is lost without a word.
+#[test]
+fn a_gain_after_the_last_sample_is_told() {
+    let folder = folder("gains-after");
+    let after = r#"{"sample":1000000,"gain":"line","octaves":[-18,64],"ramp":300}"#;
+    source(&folder, &[after]);
+    let output = encoder(&folder, &ARGUMENTS);
+    let said = String::from_utf8(output.stderr).unwrap();
+    assert!(output.status.success());
+    assert!(
+        said.contains("1 metadata statements left out: they come after"),
+        "{said}"
+    );
+}
+
+/// A source may give the gain itself, in the blocks where it changes.
 #[test]
 fn gains_given_as_factors_are_copied() {
     let folder = folder("gains-factors");
@@ -130,11 +145,12 @@ fn gains_given_as_factors_are_copied() {
 #[test]
 fn what_the_format_cannot_state_is_refused() {
     let folder = folder("gains-refused");
-    let line = |sample, code| {
+    let line = |sample: u64, code| {
         format!(r#"{{"sample":{sample},"gain":"line","octaves":[{code},64],"ramp":0}}"#)
     };
     let cases = [
         (vec![line(0, 0), line(31, 5)], "32 samples apart"),
+        (vec![line(u64::MAX, 0), line(100, 5)], "32 samples apart"),
         (vec![line(0, 513)], "a gain of"),
         (
             vec![r#"{"sample":0,"gain":"other","octaves":[1,64],"ramp":0}"#.into()],

@@ -91,8 +91,8 @@ impl Description {
         }
     }
 
-    /// `gain`: the one that the host has, and the samples until it has it.
-    fn silence(&self, count: u32, gain: (f32, u32)) -> RDecodedFrame {
+    /// `gain`: the one that the host has.
+    fn silence(&self, count: u32, gain: f32) -> RDecodedFrame {
         RDecodedFrame {
             sampling_frequency: self.sample_rate,
             sample_count: count,
@@ -100,8 +100,8 @@ impl Description {
             pcm: vec![0; count as usize * self.labels.len()].into(),
             channel_labels: self.labels.iter().copied().collect(),
             metadata: RVec::new(),
-            drc_gain: gain.0,
-            drc_ramp_duration: gain.1,
+            drc_gain: gain,
+            drc_ramp_duration: 0,
             dialogue_level: ROption::RNone,
             is_new_segment: false,
         }
@@ -171,8 +171,10 @@ pub struct Carrier {
 
     /// What the host was told of the objects.
     told: Told,
-    /// Where its gain goes, and in how many samples (section 9a).
-    gain: (f32, u32),
+    /// The gain that it has (section 9a), if that is known.
+    gain: Option<f32>,
+    /// That of the last sample given or passed over.
+    due: f32,
     /// Something has been passed over that the host was not told.
     gap: bool,
     /// The next frame starts a segment.
@@ -212,12 +214,12 @@ impl Carrier {
 
     /// The host has been given something else meanwhile.
     pub fn resume(&mut self) {
-        (self.gap, self.segment) = (true, true);
+        (self.gap, self.segment, self.gain) = (true, true, None);
     }
 
     /// The host has dropped the last frames, and what they said.
     pub fn frames_were_dropped(&mut self, frames: &[RDecodedFrame]) {
-        self.gap = true;
+        (self.gap, self.gain) = (true, None);
         self.segment |= frames.iter().any(|frame| frame.is_new_segment);
     }
 
@@ -490,7 +492,6 @@ impl Carrier {
         }
         self.current = Some(next.clone());
         self.told = Told::default();
-        self.gain = (1.0, 0);
         self.gap = false;
         self.segment |= self.has_given;
         self.grid = Some(Grid {
@@ -507,8 +508,7 @@ impl Carrier {
         let last = grid.first_at(end);
         while self.position < last {
             let count = longest.min(last - self.position);
-            let mut frame = current.silence(count as u32, self.gain);
-            self.gain = gain_after(&frame);
+            let mut frame = current.silence(count as u32, *self.gain.get_or_insert(1.0));
             frame.is_new_segment = std::mem::take(&mut self.segment);
             frames.push(frame);
             self.position += count;
@@ -527,12 +527,13 @@ impl Carrier {
             unit.next += count;
             if count < i128::from(frame.sample_count) {
                 // What was said with it goes with what is left.
-                let mut rest = split(&mut frame, count as usize);
+                let mut rest = split(&mut frame, count as usize, self.due);
                 rest.metadata = frame.metadata;
                 unit.frames.push_front(rest);
             } else {
                 frame.metadata.iter().for_each(|metadata| self.told.hear(metadata));
             }
+            self.due = frame.drc_gain;
         }
     }
 
@@ -546,8 +547,13 @@ impl Carrier {
             if self.gap {
                 count = count.min(room(&frame, time).into());
             }
+            // The host goes on from another gain: a sample alone gives it the right one.
+            let jumps = frame.drc_ramp_duration > 0 && self.gain != Some(self.due);
+            if jumps {
+                count = 1;
+            }
             if count < i128::from(frame.sample_count) {
-                let mut rest = split(&mut frame, count as usize);
+                let mut rest = split(&mut frame, count as usize, self.due);
                 let share = |metadata| self.told.share(metadata, time, time + count as u64);
                 rest.metadata = frame.metadata.iter_mut().filter_map(share).collect();
                 unit.frames.push_front(rest);
@@ -559,7 +565,11 @@ impl Carrier {
             }
             unit.next += count;
             frame.is_new_segment = std::mem::take(&mut self.segment);
-            self.gain = gain_after(&frame);
+            if jumps {
+                frame.drc_ramp_duration = 0;
+            }
+            self.due = frame.drc_gain;
+            self.gain = Some(self.due);
             frames.push(frame);
             self.has_given = true;
         }
@@ -572,23 +582,24 @@ fn payload_of(block: &[u8], check: usize) -> Result<&[u8], Fault> {
     Ok(block.get(start..block.len() - check).unwrap_or_default())
 }
 
-/// Where the gain goes after a frame, and in how many samples.
-fn gain_after(frame: &RDecodedFrame) -> (f32, u32) {
-    (frame.drc_gain, frame.drc_ramp_duration.saturating_sub(frame.sample_count))
-}
-
-/// Leaves `count` samples in a frame, with all that it says, and gives the rest.
-fn split(frame: &mut RDecodedFrame, count: usize) -> RDecodedFrame {
+/// Leaves `count` samples in a frame, with all that it says, and gives the rest. `due`: the
+/// gain before it. A ramp lasts as long as its frame.
+fn split(frame: &mut RDecodedFrame, count: usize, due: f32) -> RDecodedFrame {
     let at = count * frame.channel_count as usize;
-    let rest = RDecodedFrame {
+    let mut rest = RDecodedFrame {
         sample_count: frame.sample_count - count as u32,
         pcm: frame.pcm[at..].to_vec().into(),
         channel_labels: frame.channel_labels.clone(),
         metadata: RVec::new(),
         is_new_segment: false,
-        drc_ramp_duration: frame.drc_ramp_duration.saturating_sub(count as u32),
         ..*frame
     };
+    if frame.drc_ramp_duration > 0 {
+        let share = count as f64 / f64::from(frame.sample_count);
+        frame.drc_gain = (f64::from(due) + f64::from(frame.drc_gain - due) * share) as f32;
+        frame.drc_ramp_duration = count as u32;
+        rest.drc_ramp_duration = rest.sample_count;
+    }
     frame.pcm.truncate(at);
     frame.sample_count = count as u32;
     rest

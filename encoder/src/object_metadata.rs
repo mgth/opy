@@ -114,9 +114,11 @@ impl Payloads {
         let mut gains = [None, None];
         while let Some((number, line)) = next()? {
             if !line["gain"].is_null() {
-                let gain = gain(&line, &mut gains);
-                gain.ok_or_else(|| format!("line {number}: not a gain"))?;
                 budget.charge(2, size_of::<Word>()).map_err(|_| TOO_MUCH)?;
+                let (words, word) =
+                    gain(&line, &mut gains).ok_or_else(|| format!("line {number}: not a gain"))?;
+                words.try_reserve(1).map_err(|_| OUT_OF_MEMORY)?;
+                words.push(word);
                 continue;
             }
             let missing = || format!("line {number}: no sample or payload");
@@ -145,8 +147,11 @@ const TOO_MUCH: &str = "the metadata of the file needs more memory than is accep
                         split the file";
 const OUT_OF_MEMORY: &str = "out of memory for the metadata";
 
-/// Adds the gain that a line states to the sequence it is of.
-fn gain(line: &Value, sequences: &mut [Option<Sequence>; 2]) -> Option<()> {
+/// The gain that a line states, and where it goes.
+fn gain<'s>(
+    line: &Value,
+    sequences: &'s mut [Option<Sequence>; 2],
+) -> Option<(&'s mut Vec<Word>, Word)> {
     let sequence = match line["gain"].as_str()? {
         "line" => &mut sequences[0],
         "rf" => &mut sequences[1],
@@ -162,12 +167,12 @@ fn gain(line: &Value, sequences: &mut [Option<Sequence>; 2]) -> Option<()> {
         per,
         words: vec![],
     });
-    sequence.words.push(Word {
+    let word = Word {
         at: line["sample"].as_u64()?,
         ramp: u32::try_from(line["ramp"].as_u64()?).ok()?,
         code: value[0].as_i64()?,
-    });
-    (sequence.measure == measure && sequence.per == per).then_some(())
+    };
+    (sequence.measure == measure && sequence.per == per).then_some((&mut sequence.words, word))
 }
 
 /// A dialogue level in 1/100 LKFS, if it can be one: from -127 to 0.
@@ -242,7 +247,7 @@ pub struct Described<'a> {
     /// The payloads of each source, and its first element.
     sources: Vec<(&'a Payloads, usize)>,
     /// By the number that the programme gives them.
-    gains: Vec<Sequence>,
+    gains: Vec<&'a Sequence>,
     /// In the order they apply.
     updates: Vec<Update>,
     plan: Plan,
@@ -361,7 +366,7 @@ impl<'a> Described<'a> {
                     strength,
                     label: String::new(),
                 });
-                gains.push(sequence.clone());
+                gains.push(sequence);
             }
             uses.push(of_source);
         }
@@ -409,13 +414,16 @@ impl<'a> Described<'a> {
                 writer.data(i, TAG, *at, bytes).map_err(|e| e.to_string())?;
             }
         }
-        self.state(&mut writer, place)?;
-        let mut scene = writer.finish().map_err(|e| e.to_string())?;
-        let gains = gains::blocks(&self.gains, &self.plan.units);
-        for (unit, gains) in scene.units.iter_mut().zip(gains) {
-            unit.extend(gains);
+        for word in self.gains.iter().flat_map(|sequence| &sequence.words) {
+            writer.leave_out(word.at);
         }
-        Ok(scene)
+        let units = &self.plan.units;
+        gains::blocks(&self.gains, units, |unit, payload| {
+            writer.gains(unit, payload)
+        })
+        .map_err(|e| e.to_string())?;
+        self.state(&mut writer, place)?;
+        writer.finish().map_err(|e| e.to_string())
     }
 
     fn writer(&self, programme: Programme) -> Result<SceneWriter, String> {
@@ -930,6 +938,10 @@ mod tests {
 
     #[test]
     fn memory_of_the_payloads() {
+        let gain = "{\"sample\":0,\"gain\":\"line\",\"factor\":[1,1],\"ramp\":0}\n";
+        let text = header("c", "") + &gain.repeat(100);
+        let refused = Payloads::read(text.as_bytes(), &mut Budget::new(1000));
+        assert!(refused.unwrap_err().contains("more memory"));
         let line = "{\"sample\":0,\"payload\":\"00\"}\n";
         let text = format!(
             "{{\"format\":\"{FORMAT}\",\"version\":{VERSION},\
