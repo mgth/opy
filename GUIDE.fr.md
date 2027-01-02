@@ -795,6 +795,8 @@ une coupe peut donc tomber sur n'importe quel échantillon, en recodant une seul
   interne (ils en partent), puis `check`. Le son n'est pas recodé.
 - **PROGRAMME** : retirer ou refaire les mesures. Le niveau annoncé par la source (genre 5) n'en est pas
   une : une coupe le garde, un raccord ne le garde que si les deux côtés annoncent le même.
+  Un raccord ne garde les suites de gains que si chaque présentation a les mêmes des deux côtés ; sinon il
+  les retire toutes, et leurs GAINS.
   Retirer les n premiers échantillons ajoute n à `start`.
 - **Niveaux** : annoncer le plus haut des deux, ou aucun si un côté n'en annonce pas et n'a pas été lu en entier
   et trouvé dans un niveau. Recompter unités,

@@ -171,11 +171,7 @@ pub const RULES: &[Rule] = &[
     rule("9a.values", "the three measures, `per` from 1 to 1000000, gains from 0 to 256"),
     rule("9a.ramps", "the gain during a ramp, from an event or from the state; ramps of at most 2^28 samples"),
     rule("9a.absent", "without a record, or without GAINS, the gain is 1"),
-    partly(
-        "9a.time",
-        "events fall on samples of the unit, at least 32 samples apart",
-        "two events that are too close in two units: a decoder need not look for them",
-    ),
+    rule("9a.time", "events fall on samples of the unit, at least 32 samples apart in it"),
     partly(
         "10.header",
         "what HEAD claims is within its level",
@@ -272,6 +268,9 @@ are BCP 47 tags (6.3; a decoder gives any other text as it is, see 6.3-language)
 may be left out (7.1), a state equal to what the unit before leaves and a record for every \
 element not at its default values (7.2), the base ramps at the ends of a curve, a full fade \
 under a gain curve, and `deviation` (8).
+
+That an encoder writes no bytes and no blocks kept for later editions (2) binds it alone too: a \
+decoder ignores them, and some vectors have them on purpose.
 
 That the first presentation is the default one, and that every element plays without any (6.3), \
 binds players, whose output is not part of this suite.

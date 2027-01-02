@@ -776,8 +776,9 @@ sample by coding one unit again.
 - **Rewriting the checks of a unit** goes in this order: `fields_check`, the check of every block
   inside (they start from it), then `check`. The sound is not coded again.
 - **PROGRAMME**: drop or redo the measurements. The level stated by the source (kind 5) is not one: a
-  cut keeps it, a join keeps it only if both sides state the same. Gain sequences are matched by their strength,
-  with one number for both sides, in GAINS too. Removing the first n samples adds n
+  cut keeps it, a join keeps it only if both sides state the same. A join keeps the gain
+  sequences only if each presentation has the same ones on both sides; else it removes them all, and their
+  GAINS. Removing the first n samples adds n
   to `start`.
 - **Levels**: claim the higher of the two, or none if one side claims none and was not read through
   and found within a level. Count units, events and

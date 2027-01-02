@@ -420,7 +420,11 @@ Three lessons paid for in measurements:
   of SM-8. A transcode back to the source restores it bit for bit (FI-1).
   The format does not interpret it and keeps no name for the profile that
   produced it; a transcoder MAY also translate it into native sequences
-  (LD-2b), and then records that they are derived.
+  (LD-2b), and then records that they are derived. *Not done yet*: the
+  encoder writes only the native sequences of LD-2b. They have the numbers,
+  times and ramps of the source, but leave out a word that repeats the gain,
+  so the original bytes cannot be made again. GAINS holds nothing but what a
+  source states (BITSTREAM.md, 9a), so nothing else says that it is derived.
 - **LD-2b** Native data. A presentation carries zero or more gain
   sequences. A sequence is a list of breakpoints: a sample position, a gain
   as the source states it, and a ramp to it. Nothing ties a breakpoint to a

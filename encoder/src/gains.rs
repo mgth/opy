@@ -37,7 +37,7 @@ pub struct Sequence {
 
 /// Most sequences.
 pub const MOST: u64 = 16;
-/// Closest two gains of a sequence, in samples.
+/// Closest two gains of a sequence, in samples. The format asks it only in a unit.
 pub const CLOSEST: u64 = 32;
 /// Longest ramp, in samples.
 const LONGEST: u32 = 1 << 28;

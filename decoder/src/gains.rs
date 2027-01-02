@@ -9,7 +9,7 @@ use crate::Error;
 const GAINS: Error = Error::InvalidMetadata("GAINS");
 /// Most sequences.
 const MOST: u64 = 16;
-/// Closest two events of a sequence, in samples.
+/// Closest two events of a sequence in a unit, in samples.
 const CLOSEST: usize = 32;
 /// Longest ramp, in samples.
 const LONGEST: u64 = 1 << 28;

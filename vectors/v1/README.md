@@ -26,7 +26,8 @@ when it starts at any unit (TR-2), and for each element decoded alone (INT-4).
 A decoder that goes by the level that a
 presentation claims must give the same for the elements that it needs. Most of these streams claim no level, so a decoder has to be asked to try them
 (section 10); `header-highest` is at the largest values of HEAD, beyond every level, and a
-decoder with lower limits refuses it. The damaged streams that claim one have `level` in their
+decoder with lower limits refuses it. Those with bytes after the known fields, or blocks of an unknown
+even type, stand for streams of a later edition: an encoder writes none (section 2). The damaged streams that claim one have `level` in their
 names.
 A decoder that only gives samples checks the `samples` lines, a simple player
 the `base` lines, one that follows curves the `curves` lines.

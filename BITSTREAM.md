@@ -134,7 +134,9 @@ the table that is reserved counts as unknown, wherever it stands. A wrong
 `check` makes the block invalid, whatever its type; a decoder that goes to a
 later unit need not verify the blocks it passes. Bytes left at the end of a
 payload, after the fields known to a decoder, are ignored: later editions
-of this text may add fields there, under the same number. UNIT, AUDIO and SOURCE
+of this text may add fields there, under the same number. Such bytes, and blocks of an
+unknown even type, are kept for these editions: an encoder MUST NOT write any that this text
+does not define, and a stream that has some is not a valid file of before in the sense above. UNIT, AUDIO and SOURCE
 are the exceptions: their blocks or data run to the end of the payload.
 
 | Type | Name | Found in | Section |
@@ -957,7 +959,7 @@ The block holds a number of records (`uv`, 0 to 16), in increasing order of thei
 | code | sv | the new value |
 
 Times are below K. Ramps last 2^28 samples at most, and a gain is from 0 to 256. Two events of a
-sequence are at least 32 samples apart, from one unit to the next too.
+sequence in one unit are at least 32 samples apart.
 
 **Values are copied.** `measure` and `per` are chosen so that `code` is the number that the source
 states, without rounding: 1/64 octave, 1/4 dB, 1/512 or 1/4096 of the gain. An encoder MUST NOT write
@@ -967,7 +969,9 @@ left out.
 **Ramps** are straight in the gain itself, not in dB. Let g be the gain of the sample before t, 1 before
 the first one. After an event at sample t, with a ramp of r samples, the gain of sample t + i is
 g + (new - g) x (i + 1) / r for i from 0 to r - 1, and the new value from then on. An event during a ramp
-ends it. In the state, `from` is that g, and sample 0 of the unit is i = `elapsed`.
+ends it. In the state, `from` is that g to the nearest 1/2^24, halves up, and sample 0 of the unit is i =
+`elapsed`. A player that comes from the unit before may keep its own g. For an event on sample 0, g is
+what the state gives, after a cut or a join too.
 
 **What it applies to.** The same gain for every element of the presentation, LFE included, before
 rendering. It adds to the gains of section 7 and of the listener, and to those of loudness, kind 5 of 6.3
@@ -1221,9 +1225,9 @@ right in a unit that is copied; a unit that is coded again gets new ones.
   cut keeps it. A join keeps it in a presentation if both sides state the same, and leaves it out if they
   differ or if only one states it.
 - *Gain sequences* (6.3, 9a) need nothing after a cut: each unit states where its gains stand. A unit that is
-  cut and coded again states them at its new start. A join matches the sequences by their strength, and gives them one
-  number, which changes in GAINS too. If only one side has a sequence, the result has it, and the
-  gain is 1 in the units of the other side.
+  cut and coded again states them at its new start. A join keeps them only if each presentation has
+  the same ones on both sides, with the same numbers, strengths and labels. Otherwise it leaves them all
+  out, in PROGRAMME and in the units. A program may first number them alike.
 - *`start`* is the time of sample 0. A cut that removes the first n samples adds n to it. A join
   keeps that of the first side: the picture clock of the other side is lost, unless it goes on from
   there. A program that finds a jump says so.
