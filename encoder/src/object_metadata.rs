@@ -197,8 +197,8 @@ pub struct Input<'a> {
 /// objects; then come those of the next source.
 #[derive(Debug)]
 pub struct Described<'a> {
-    /// With all elements. A description may add fixed channels after those of
-    /// the sources.
+    /// With all elements, and the dialogue levels that the sources state. A
+    /// description may add fixed channels after those of the sources.
     pub programme: Programme,
     /// Payloads that the parser refuses or reads in part only: they are in the
     /// SOURCE blocks and give no event.
@@ -307,6 +307,8 @@ impl<'a> Described<'a> {
                     .into(),
             );
         }
+        let levels: Vec<_> = inputs.iter().map(|i| i.payloads.dialogue_level).collect();
+        programme.state_source_levels(&levels);
         Ok(Described {
             programme,
             unreadable: surveys.iter().map(|s| s.unreadable).sum(),

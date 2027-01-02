@@ -185,9 +185,10 @@ dialogue, which takes a detector of speech.
 players use it to play all films at the same level. It is copied as such, never
 measured (section 6.3). If the header of the `--metadata` file has a `dialogue_level`,
 in LKFS, the presentations that play all the elements of that source and nothing else
-get it. `--dialogue-level -27` gives it by hand, to every presentation, in place of what the
-metadata says. Where there is no presentation, one that plays everything is made, without a
-name, to hold it.
+get it. `--dialogue-level -27` gives it by hand, for every source, in place of what the metadata
+says; the same presentations get it, and the command is refused if there is none. All the
+channels that no metadata describes count as one source. Where no presentation is described and
+there is one source, a presentation that plays everything is made, without a name, to hold it.
 
 ## Near-lossless
 

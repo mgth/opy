@@ -1033,8 +1033,12 @@ fn programmes() -> Vec<Accepted> {
         "Every field of PROGRAMME, and bytes after the known fields of its structures.",
     ));
 
-    // Presentations with objects may have the level that their source states.
+    // A presentation may have the level of the source that it plays whole and alone: one
+    // of objects, which is not measured, and one of channels, which may be.
     let mut programme = objects(vec![ROOM], &[0, 0]);
+    let centre = Kind::Channel { label: 2, pose: None };
+    programme.elements.push(element(centre, 0, ""));
+    programme.sources = vec![of("objects", false, vec![0, 1]), of("channels", false, vec![2])];
     let stated = |name, elements, measurements| Presentation {
         name,
         language: "",
@@ -1044,8 +1048,8 @@ fn programmes() -> Vec<Accepted> {
     };
     programme.presentations = vec![
         stated("stated", vec![0, 1], vec![measured(5, -2700)]),
-        stated("measured too", vec![0], vec![measured(5, -3100), measured(1, -2450)]),
-        stated("neither", vec![1], vec![]),
+        stated("measured too", vec![2], vec![measured(5, -3100), measured(1, -2450)]),
+        stated("both sources", vec![0, 1, 2], vec![]),
     ];
     out.push(film(programme, &[]).vector(
         "programme-source-level",

@@ -512,7 +512,7 @@ qu'elle joue (`uv` chacun), nombre de mesures (`uv`), chacune en genre (`uv`) et
 puis `level` (`uv`, 0 à 3, 0 s'il est absent, voir 2.11). Genres : 0 sonie intégrée (LKFS), 1 sonie sur
 le dialogue (LKFS), 2 plage de sonie (LU), 3 crête vraie (dBTP), 5 niveau du
 dialogue annoncé par la source (LKFS) : recopié et non mesuré, donc le genre 1 passe avant si les deux
-sont là. Ignorer les autres, 4 compris.
+sont là. De plusieurs genres 5, le premier compte. Ignorer les autres, 4 compris.
 
 Un élément cité deux fois dans un groupe ou une présentation est invalide. Les langues sont des
 étiquettes BCP 47, ou vides ; un décodeur n'en refuse jamais une mal formée.
@@ -783,13 +783,15 @@ Les flux se coupent et se raccordent entre les unités, et une unité peut avoir
 une coupe peut donc tomber sur n'importe quel échantillon, en recodant une seule unité.
 
 - **Les deux côtés doivent partager** la fréquence, U, B, `tools`, les éléments, les groupes de codage et les
-  filtres ; et dans PROGRAMME les grilles, éléments, groupes, présentations (hors mesures et niveaux), la
-  cadence et, si des blocs SOURCE y renvoient, les listes de sources.
+  filtres ; et dans PROGRAMME les grilles, éléments, groupes, présentations (hors mesures, niveau
+  annoncé par la source et niveaux), la cadence et, si des blocs SOURCE y renvoient, les listes de sources.
 - **Réécrire** `index` et `start` des unités déplacées, `total` et `largest_unit`. Si les H des deux côtés
   ne sont pas identiques octet pour octet, garder un HEAD et réécrire les contrôles des unités venues avec l'autre.
 - **Réécrire les contrôles d'une unité** se fait dans cet ordre : `fields_check`, le contrôle de chaque bloc
   interne (ils en partent), puis `check`. Le son n'est pas recodé.
-- **PROGRAMME** : retirer ou refaire les mesures. Retirer les n premiers échantillons ajoute n à `start`.
+- **PROGRAMME** : retirer ou refaire les mesures. Le niveau annoncé par la source (genre 5) n'en est pas
+  une : une coupe le garde, un raccord ne le garde que si les deux côtés annoncent le même.
+  Retirer les n premiers échantillons ajoute n à `start`.
 - **Niveaux** : annoncer le plus haut des deux, ou aucun si un côté n'en annonce pas et n'a pas été lu en entier
   et trouvé dans un niveau. Recompter unités,
   événements et courbes sur les secondes autour du raccord, et aussi après une simple coupe : une courbe en cours

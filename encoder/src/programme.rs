@@ -162,13 +162,6 @@ pub struct Presentation {
     pub level: u8,
 }
 
-impl Presentation {
-    fn state(&mut self, value: i64) {
-        let kind = Measure::Stated;
-        self.measurements.push(Measurement { kind, value });
-    }
-}
-
 /// What some elements were made from (6.4).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SourceStream {
@@ -271,9 +264,14 @@ impl Programme {
             check_list(&presentation.elements, elements)
                 .and_then(|()| check_language(&presentation.language))
                 .map_err(|e| format!("presentation {i}: {e}"))?;
-            let mut kinds = presentation.measurements.iter().map(|m| m.kind);
-            if kinds.any(|kind| kind != Measure::Stated) && !self.measurable(&presentation.elements)
-            {
+            let all = &presentation.measurements;
+            let stated = all.iter().filter(|m| m.kind == Measure::Stated).count();
+            if stated > 1 {
+                return Err(format!(
+                    "presentation {i}: {stated} levels stated by the source"
+                ));
+            }
+            if all.len() > stated && !self.measurable(&presentation.elements) {
                 return Err(format!(
                     "presentation {i}: measured, but not made only of channels whose place is \
                      known"
@@ -297,44 +295,44 @@ impl Programme {
     }
 
     /// Gives the presentations the dialogue level that their source states (6.3), in
-    /// 1/100 LKFS: the level at the index of a source is that of the source. One gets
-    /// it if it plays all the elements of that source and no other, and if no other such
-    /// source states another level. A programme without presentations, but with
-    /// one source, gets one that plays everything.
-    pub fn state_source_levels(&mut self, levels: &[Option<i64>]) {
-        if self.presentations.is_empty() {
-            if let ([_], [Some(level)]) = (&self.sources[..], levels) {
-                self.state_level(*level);
-            }
-            return;
-        }
+    /// 1/100 LKFS, in place of any that they have: the level at the index of a source is
+    /// that of the source. One gets it if it plays all the elements of that source and no
+    /// other, and if no other such source states another level. A programme without
+    /// presentations gets one that plays everything, if that one has a level. To be called
+    /// while the elements are those of the input: two sources may be stored as the same ones.
+    /// Says whether any presentation has a level.
+    pub fn state_source_levels(&mut self, levels: &[Option<i64>]) -> bool {
         let members = |elements: &[u8]| -> HashSet<u8> { elements.iter().copied().collect() };
-        for presentation in &mut self.presentations {
-            let played = members(&presentation.elements);
+        let level_of = |elements: &[u8]| {
+            let played = members(elements);
             let mut stated = (self.sources.iter().zip(levels))
                 .filter(|(source, _)| members(&source.elements) == played)
                 .filter_map(|(_, level)| *level);
-            if let Some(level) = stated.next().filter(|level| stated.all(|l| l == *level)) {
-                presentation.state(level);
+            stated.next().filter(|level| stated.all(|l| l == *level))
+        };
+        if self.presentations.is_empty() {
+            let everything: Vec<u8> = (0..=u8::MAX).take(self.elements.len()).collect();
+            if level_of(&everything).is_some() {
+                self.presentations.push(Presentation {
+                    name: String::new(),
+                    language: String::new(),
+                    elements: everything,
+                    measurements: vec![],
+                    level: 0,
+                });
             }
         }
-    }
-
-    /// The same level for every presentation, or for one that plays everything if
-    /// there is none.
-    pub fn state_level(&mut self, level: i64) {
-        if self.presentations.is_empty() {
-            self.presentations.push(Presentation {
-                name: String::new(),
-                language: String::new(),
-                elements: (0..=u8::MAX).take(self.elements.len()).collect(),
-                measurements: vec![],
-                level: 0,
-            });
-        }
+        let mut any = false;
         for presentation in &mut self.presentations {
-            presentation.state(level);
+            let measurements = &mut presentation.measurements;
+            measurements.retain(|m| m.kind != Measure::Stated);
+            if let Some(value) = level_of(&presentation.elements) {
+                let kind = Measure::Stated;
+                measurements.push(Measurement { kind, value });
+                any = true;
+            }
         }
+        any
     }
 
     /// Whether a presentation of these elements can be measured (6.3): there are

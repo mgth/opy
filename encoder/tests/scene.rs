@@ -17,7 +17,9 @@ use opy_encoder::description::Description;
 use opy_encoder::encoder::{encode, encode_to, Error, Settings};
 use opy_encoder::motion::{Event, Flat, Gain, State, Values};
 use opy_encoder::object_metadata::{convert, Converted, Described, Input, Payloads, TAG};
-use opy_encoder::programme::{Element, Grid, Kind, Label, Programme, SourceStream};
+use opy_encoder::programme::{
+    Element, Grid, Kind, Label, Measure, Measurement, Programme, SourceStream,
+};
 use opy_encoder::scene::SceneWriter;
 use opy_encoder::source::{MemorySource, Source};
 
@@ -913,4 +915,33 @@ fn elements_to_compare_exist() {
         let refused = described.keep_same_motion(&mut vec![pair]).unwrap_err();
         assert!(refused.contains("the programme has 2"), "{refused}");
     }
+}
+
+/// A caller of the library gets the level that the metadata states. Another one takes
+/// its place, and two cannot be written.
+#[test]
+fn the_level_stated_by_the_source() {
+    let here = Object::At([0, 31, 0], Some(0));
+    let mut payloads = stream(vec![(0, payload(0, &[(0, 0, vec![here])]))]);
+    payloads.dialogue_level = Some(-2700);
+    let source = silence(2, 2000);
+    let mut programme = convert(&payloads, None, &source, &settings())
+        .unwrap()
+        .scene
+        .programme()
+        .clone();
+    let stated = |value| Measurement {
+        kind: Measure::Stated,
+        value,
+    };
+    assert_eq!(programme.presentations[0].elements, [0, 1]);
+    assert_eq!(programme.presentations[0].measurements, [stated(-2700)]);
+    assert!(programme.state_source_levels(&[Some(-2400)]));
+    assert_eq!(programme.presentations[0].measurements, [stated(-2400)]);
+    programme.write().unwrap();
+    programme.presentations[0].measurements.push(stated(-2700));
+    let refusal = programme.write().unwrap_err();
+    assert!(refusal.contains("2 levels stated"), "{refusal}");
+    assert!(!programme.state_source_levels(&[None]));
+    assert_eq!(programme.presentations[0].measurements, []);
 }

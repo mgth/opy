@@ -495,7 +495,8 @@ every element that it plays (`uv` each), number of measurements (`uv`), each as 
 and value (`sv`, 1/100), then `level` (`uv`, 0 to 3, 0 if absent, see 2.11). Kinds:
 0 integrated loudness (LKFS), 1 dialogue-gated loudness (LKFS), 2 loudness range (LU),
 3 true peak (dBTP), 5 dialogue level stated by the source (LKFS): copied, not measured, so
-kind 1 goes first if both are there. Ignore others, 4 included.
+kind 1 goes first if both are there. Of several of kind 5, the first one counts. Ignore others, 4
+included.
 
 An element listed twice in a group or a presentation is invalid. Languages are BCP 47 tags,
 or empty; a decoder never refuses a malformed one.
@@ -764,14 +765,16 @@ Streams are cut and joined between units, and units may have any length, so a cu
 sample by coding one unit again.
 
 - **Both sides must share** the sample rate, U, B, `tools`, elements, coding groups and filters; and
-  in PROGRAMME the grids, elements, groups, presentations (apart from measurements and levels),
-  frame rate and, if SOURCE blocks point to them, the source lists.
+  in PROGRAMME the grids, elements, groups, presentations (apart from measurements, level stated
+  by the source and levels), frame rate and, if SOURCE blocks point to them, the source lists.
 - **Rewrite** `index` and `start` of the units that move, `total` and `largest_unit`. If the H of
   the two sides are not the same byte for byte, keep one HEAD and rewrite the checks of the units that
   came with the other.
 - **Rewriting the checks of a unit** goes in this order: `fields_check`, the check of every block
   inside (they start from it), then `check`. The sound is not coded again.
-- **PROGRAMME**: drop or redo the measurements. Removing the first n samples adds n to `start`.
+- **PROGRAMME**: drop or redo the measurements. The level stated by the source (kind 5) is not one: a
+  cut keeps it, a join keeps it only if both sides state the same. Removing the first n samples adds n
+  to `start`.
 - **Levels**: claim the higher of the two, or none if one side claims none and was not read through
   and found within a level. Count units, events and
   curves again over the seconds around the join, and after a cut alone: a curve under way at the

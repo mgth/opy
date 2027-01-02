@@ -625,10 +625,81 @@ fn dialogue_levels_of_two_sources() {
     let (_, file) = encoded(&folder, &[&given[..], &files].concat());
     let expected = [vec![(5, -2700)], vec![(5, -3150)], vec![], vec![]];
     assert_eq!(stated(&file), expected);
-    // By hand, for all of them.
+    // By hand, for every source: the same presentations have it.
     let by_hand = ["--dialogue-level", "-24"];
     let (_, file) = encoded(&folder, &[&given[..], &by_hand, &files].concat());
-    assert_eq!(stated(&file), vec![vec![(5, -2400)]; 4]);
+    let expected = [vec![(5, -2400)], vec![(5, -2400)], vec![], vec![]];
+    assert_eq!(stated(&file), expected);
+}
+
+/// Two versions that are stored as the same elements keep each its own level.
+#[test]
+fn dialogue_levels_of_the_same_elements() {
+    let folder = folder("dialogue-levels-same");
+    let here = Object::At([0, 31, 0], Some(0));
+    let payloads = vec![(0, payload(0, &[(0, 0, vec![here, here])]))];
+    std::fs::write(folder.join("programme.json"), PAIR).unwrap();
+    let files = "--programme programme.json --metadata fr.jsonl fr.wav \
+                 --metadata en.jsonl en.wav";
+    let files: Vec<_> = files.split_whitespace().collect();
+    for (english, expected) in [
+        ("-31", [vec![(5, -2700)], vec![(5, -3100)]]),
+        ("null", [vec![(5, -2700)], vec![]]),
+    ] {
+        for name in ["fr", "en"] {
+            version(&folder, name, "some format", &[1, 2, 3], &payloads);
+        }
+        state(&folder, "fr", "-27");
+        state(&folder, "en", english);
+        let (_, file) = encoded(&folder, &files);
+        let programme = Reader::open(&file).unwrap().programme().unwrap().unwrap();
+        assert_eq!(programme.elements.len(), 3);
+        assert_eq!(stated(&file), expected);
+    }
+}
+
+const PAIR: &str = r#"{"presentations": [
+    {"name": "Français", "elements": [0, 1, 2]},
+    {"name": "English", "elements": [3, 4, 5]}
+]}"#;
+
+/// What plays more than one source has no level, and one given by hand is refused if
+/// no presentation can have it.
+#[test]
+fn dialogue_level_of_a_mix_of_sources() {
+    let folder = folder("dialogue-level-mix");
+    two_versions(&folder);
+    state(&folder, "fr", "-27");
+    std::fs::write(folder.join("more.wav"), wav(&[noise(9)], 0)).unwrap();
+    let description = r#"{"elements": [{}, {}, {}, {"label": "C"}]}"#;
+    std::fs::write(folder.join("programme.json"), description).unwrap();
+    let files = "--programme programme.json --metadata fr.jsonl fr.wav more.wav";
+    let files: Vec<_> = files.split_whitespace().collect();
+    let (_, file) = encoded(&folder, &files);
+    assert_eq!(stated(&file), Vec::<Vec<_>>::new());
+    let output = Command::new(env!("CARGO_BIN_EXE_opy-encode"))
+        .current_dir(&folder)
+        .args(["--dialogue-level", "-27", "-o", "refused.opy"])
+        .args(files)
+        .output()
+        .unwrap();
+    let said = String::from_utf8(output.stderr).unwrap();
+    assert_eq!(output.status.code(), Some(1), "{said}");
+    assert!(said.contains("no presentation plays all"), "{said}");
+    assert!(!folder.join("refused.opy").exists());
+}
+
+/// The measurements of fixed channels stay beside it.
+#[test]
+fn dialogue_level_beside_measurements() {
+    let folder = folder("dialogue-level-measured");
+    std::fs::write(folder.join("in.wav"), wav(&[noise(1), noise(2)], 3)).unwrap();
+    let (_, before) = encoded(&folder, &["in.wav"]);
+    let mut expected = stated(&before);
+    assert!(!expected[0].is_empty());
+    expected[0].push((5, -2700));
+    let (_, file) = encoded(&folder, &["--dialogue-level", "-27", "in.wav"]);
+    assert_eq!(stated(&file), expected);
 }
 
 /// Without any presentation, one is made to hold the level, and only then.

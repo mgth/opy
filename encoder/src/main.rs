@@ -42,9 +42,9 @@ one element, in the order given.
                            describes
   --programme FILE         names, labels, groups, presentations and picture rate,
                            in JSON; see the README of the encoder
-  --dialogue-level DB      level that the source states for its dialogue, such as
-                           -27, for every presentation (default: what the
-                           metadata says, if it does)
+  --dialogue-level DB      level that every source states for its dialogue, such
+                           as -27, for the presentations that play one source,
+                           whole and alone (default: what the metadata says)
   -f, --force              replace OUTPUT if it exists
   --profile NAME           simple (default), medium or full: smaller files, more
                            work for the decoder
@@ -320,6 +320,16 @@ fn prepare(
             })
         }
     };
+    if let Some(level) = arguments.dialogue_level {
+        let levels = vec![Some(level); programme.sources.len()];
+        if !programme.state_source_levels(&levels) {
+            return Err(
+                "--dialogue-level: no presentation plays all the elements of one source and \
+                 no other"
+                    .into(),
+            );
+        }
+    }
     let refused = |e: Error| e.to_string();
     let rate = source.sample_rate();
     let mut meters =
@@ -333,13 +343,6 @@ fn prepare(
     )
     .map_err(refused)?;
     meters.finish(&mut programme).map_err(refused)?;
-    match arguments.dialogue_level {
-        Some(level) => programme.state_level(level),
-        None => {
-            let levels: Vec<_> = payloads.iter().map(|p| p.dialogue_level).collect();
-            programme.state_source_levels(&levels);
-        }
-    }
     if !stored.apart.is_empty() {
         complain(format_args!(
             "elements {:?} of the input are the same, two by two, but not in the same \

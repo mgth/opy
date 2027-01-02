@@ -164,7 +164,7 @@ impl Meters {
         Ok(())
     }
 
-    /// Writes the measurements in the programme that was given to
+    /// Writes the measurements, in place of any other, in the programme that was given to
     /// [`Self::new`], or in one with the same presentations. A programme that
     /// had none gets one that plays every element, if these can be measured.
     pub fn finish(mut self, programme: &mut Programme) -> Result<(), Error> {
@@ -186,7 +186,10 @@ impl Meters {
                 });
             }
             if let Some(presentation) = programme.presentations.get_mut(meter.index) {
-                presentation.measurements = measurements;
+                // What the source states is no measurement.
+                let all = &mut presentation.measurements;
+                all.retain(|m| m.kind == Measure::Stated);
+                all.splice(0..0, measurements);
             }
         }
         Ok(())

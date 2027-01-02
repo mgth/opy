@@ -679,8 +679,9 @@ normalisation of a home format. It may be wrong, or a default value that nobody 
   measured. Any presentation may have it, with objects or not, if it plays all the
   elements of that source and no other element: the number says nothing of another mix.
   If the source changes it on the way, the first one counts. A source that states none gives none.
-- A program that changes what a presentation plays leaves it out. One that joins two
-  streams keeps it only if both state the same.
+- A presentation MUST NOT have it twice. A reader that finds several goes by the first.
+- A program that changes what a presentation plays leaves it out. Section 12 says what becomes
+  of it after a cut or a join.
 - Decoding never applies it. A player that brings dialogue to a common level goes by kind 1
   if the presentation has it, since that was measured on what it plays, and by kind 5 otherwise.
 - A decoder that does not know it ignores it, and gives the same samples. A
@@ -1138,7 +1139,8 @@ without loss. Nothing is dropped in the decoder, and nothing overlaps.
 
 **Both sides of a join must share** the sample rate, U, B, `tools`, the elements, their
 coding groups and the filters, in HEAD; the grids, elements, groups and
-presentations apart from their measurements and levels, and the frame rate, in PROGRAMME. The rest of HEAD and PROGRAMME may differ: the
+presentations apart from their measurements, the dialogue level stated by the source (6.3, kind 5) and
+their levels, and the frame rate, in PROGRAMME. The rest of HEAD and PROGRAMME may differ: the
 next paragraphs say what the result states. An encoder chooses coding groups from the content:
 for versions made to be joined, it must be given the same ones. Streams that differ in what must be
 shared are not joined; a player
@@ -1156,6 +1158,9 @@ right in a unit that is copied; a unit that is coded again gets new ones.
 
 - *Measurements* (6.3) are those of a whole signal. After a cut or a join they are no longer
   right, even if both sides had the same ones: they are made again on the result, or left out.
+- *The dialogue level stated by the source* (6.3, kind 5) is no measurement, and is never made again. A
+  cut keeps it. A join keeps it in a presentation if both sides state the same, and leaves it out if they
+  differ or if only one states it.
 - *`start`* is the time of sample 0. A cut that removes the first n samples adds n to it. A join
   keeps that of the first side: the picture clock of the other side is lost, unless it goes on from
   there. A program that finds a jump says so.

@@ -2,19 +2,25 @@
 unit 0 0 2
 samples 0 0 a8c7f832281a39c5
 samples 0 1 a8c7f832281a39c5
+samples 0 2 a8c7f832281a39c5
 tool "opy-conformance"
 start 0
 frame_rate 0 0
 grid cartesian 31 31 15 31 1 32
 element "" grid 0 object
 element "" grid 0 object
+element "" grid 0 channel 2
 presentation "stated" "" 0 : 0 1 : 5=-2700
-presentation "measured too" "" 0 : 0 : 5=-3100 1=-2450
-presentation "neither" "" 0 : 1 :
-origin "synthetic" 0 0 : 0 1
+presentation "measured too" "" 0 : 2 : 5=-3100 1=-2450
+presentation "both sources" "" 0 : 0 1 2 :
+origin "objects" 0 0 : 0 1
+origin "channels" 0 0 : 2
 base 0 hash e602c81b02803f25
 base 0 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
 base 0 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
 base 1 hash e602c81b02803f25
 base 1 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
 base 1 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 2 hash e602c81b02803f25
+base 2 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 2 1 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
