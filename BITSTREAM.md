@@ -684,8 +684,9 @@ normalisation of a home format. It may be wrong, or a default value that nobody 
   of it after a cut or a join.
 - Decoding never applies it. A player that brings dialogue to a common level goes by kind 1
   if the presentation has it, since that was measured on what it plays, and by kind 5 otherwise.
-- A decoder that does not know it ignores it, and gives the same samples. A
-  player then plays the presentation at its own level, as one that states nothing.
+- A decoder that does not know it ignores it, and gives the same samples. A player then goes
+  by kind 1 if the presentation has it, and otherwise plays it at its own level, as one that
+  states nothing.
 
 ### 6.4 Sources
 
