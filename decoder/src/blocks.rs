@@ -199,6 +199,7 @@ pub enum BlockType {
     Curves,
     Source,
     Digest,
+    Gains,
     /// An unknown even type, or a reserved one: to be skipped.
     Skipped,
 }
@@ -346,6 +347,7 @@ impl<'a> Blocks<'a> {
             5 => BlockType::Audio,
             6 => BlockType::Curves,
             10 => BlockType::Source,
+            16 => BlockType::Gains,
             14 => BlockType::Digest,
             _ if code % 2 == 0 => BlockType::Skipped,
             _ => return Err(Error::UnknownBlock(code)),

@@ -183,6 +183,7 @@ impl Meters {
                     elements: (0..=u8::MAX).take(programme.elements.len()).collect(),
                     measurements: vec![],
                     level: 0,
+                    gains: vec![],
                 });
             }
             if let Some(presentation) = programme.presentations.get_mut(meter.index) {

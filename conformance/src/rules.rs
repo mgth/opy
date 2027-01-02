@@ -28,7 +28,7 @@ pub const RULES: &[Rule] = &[
     rule("2.skip-even", "blocks of unknown even types are skipped anywhere after HEAD"),
     rule("2.refuse-odd", "blocks of unknown odd types are refused"),
     rule("2.place", "known types are refused out of place or once too often"),
-    rule("2.gains", "GAINS is skipped"),
+    rule("2.reserved", "the reserved type 12 is skipped"),
     rule("2.block-checks", "the check of a block inside a unit starts from its `fields_check`"),
     rule("2.later-fields", "bytes after the known fields of a payload are ignored"),
     rule("3.version", "versions other than 1 are refused, 0 included"),
@@ -106,7 +106,7 @@ pub const RULES: &[Rule] = &[
         "that its error is not that of damaged data; a decoder that does not verify gives the \
          refused stream to its end",
     ),
-    rule("6.required", "a file with MOTION or SOURCE needs a PROGRAMME, even for its samples"),
+    rule("6.required", "a file with MOTION, SOURCE or GAINS needs a PROGRAMME, even for its samples"),
     rule("6.fields", "fields of PROGRAMME; half a frame rate is invalid"),
     rule("6.lengths", "fields added to a structure are skipped by its length"),
     rule("6.1-system", "room or polar coordinates; others are invalid"),
@@ -121,6 +121,7 @@ pub const RULES: &[Rule] = &[
     rule("6.3-groups", "groups and their gains"),
     rule("6.3-presentations", "presentations and their measurements"),
     rule("6.3-source-level", "the level stated by the source is given"),
+    rule("6.3-gains", "gain sequences; an unknown strength is read as 0, an entry of another scope ignored"),
     rule("6.3-level", "`level` is 0 to 3; a presentation that ends before it claims none"),
     rule("6.3-members", "element indices are below M, each at most once"),
     rule("6.3-unknown", "unknown roles are read as 0, unknown measurements ignored"),
@@ -166,6 +167,11 @@ pub const RULES: &[Rule] = &[
     rule("9.fields", "tag, delay below K, bytes"),
     rule("9.source", "a source of the programme"),
     rule("9.place", "several blocks, in the file and in units; delay 0 in the file"),
+    rule("9a.fields", "records in increasing order of their sequence, 16 at most"),
+    rule("9a.values", "the three measures, `per` from 1 to 1000000, gains from 0 to 256"),
+    rule("9a.ramps", "the gain during a ramp, from an event or from the state; ramps of at most 2^28 samples"),
+    rule("9a.absent", "without a record, or without GAINS, the gain is 1"),
+    rule("9a.time", "events fall on samples of the unit, at least 32 samples apart in it"),
     partly(
         "10.header",
         "what HEAD claims is within its level",
@@ -226,6 +232,7 @@ pub const RULES: &[Rule] = &[
     rule("11.motion-unknown", "but only for one unit, and not from the start: silence then"),
     rule("11.curves", "without CURVES, the base ramps"),
     rule("11.source", "source data has no effect"),
+    rule("11.gains", "in a unit damaged anywhere, GAINS is not read: the ramp of a gain goes on, then holds"),
     rule("11.digest", "without its DIGEST, or with an invalid one, a unit loses nothing"),
     rule("11.contradicted", "a sound that a right DIGEST contradicts is lost, as invalid data is"),
     rule("11.fields", "with a wrong `fields_check`, the whole unit is lost"),
@@ -261,6 +268,9 @@ are BCP 47 tags (6.3; a decoder gives any other text as it is, see 6.3-language)
 may be left out (7.1), a state equal to what the unit before leaves and a record for every \
 element not at its default values (7.2), the base ramps at the ends of a curve, a full fade \
 under a gain curve, and `deviation` (8).
+
+That an encoder writes no bytes and no blocks kept for later editions (2) binds it alone too: a \
+decoder ignores them, and some vectors have them on purpose.
 
 That the first presentation is the default one, and that every element plays without any (6.3), \
 binds players, whose output is not part of this suite.

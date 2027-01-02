@@ -30,6 +30,7 @@ No lawyer has read this notice, nor reviewed the format. Prediction between elem
 | Names, groups, presentations, picture clock (section 6) | done, from a description that the user writes |
 | Loudness of the presentations (section 6) | done for the presentations of fixed channels; the others wait for O-11 |
 | Dialogue level stated by the source (section 6) | done, from the metadata of the source or an option |
+| Dynamic range control of the source (sections 6 and 9a) | done, from the metadata of the source |
 | CURVES (section 8) | not written: a source ramp never becomes a curve |
 
 ## Use
@@ -189,6 +190,12 @@ get it. `--dialogue-level -27` gives it by hand, for every source, in place of w
 says; the same presentations get it, and the command is refused if there is none. All the
 channels that no metadata describes count as one source. Where no presentation is described and
 there is one source, a presentation that plays everything is made, without a name, to hold it.
+
+**Dynamic range control of the source.** The gains that a home format states for listening at
+a low level are copied too, number by number, and never applied here. They are read from the lines of the `--metadata`
+file that have a `gain`, `line` for the light control or `rf` for the strong one. The same presentations get them as the dialogue
+level. `harletty decode` writes these lines with `--dynamic-range`. They take 0.01 to 0.02 % of a
+file.
 
 ## Near-lossless
 

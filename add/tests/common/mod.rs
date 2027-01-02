@@ -119,6 +119,7 @@ pub fn film(language: &str, common: usize, voices: usize) -> Film {
         elements: list(0, common + voices),
         measurements: vec![],
         level: 0,
+        gains: vec![],
     }];
     programme.sources = vec![
         SourceStream::new("a bed".into(), true, 0..common),

@@ -58,6 +58,7 @@ fn next_known<'a>(
             block::CURVES,
             block::SOURCE,
             block::DIGEST,
+            block::GAINS,
         ];
         if kind % 2 == 1 || even_known.contains(&kind) {
             return Err(StreamError::Invalid("unknown or misplaced block"));
@@ -114,13 +115,15 @@ fn walk_unit<'a>(
 ) -> Result<bool, StreamError> {
     let mut seen = vec![false; header.elements()];
     let mut missing = header.elements();
-    let (mut motion, mut curves, mut source, mut digest) = (false, false, false, false);
+    let (mut motion, mut curves, mut source) = (false, false, false);
+    let (mut digest, mut gains) = (false, false);
     let known = [
         block::AUDIO,
         block::MOTION,
         block::CURVES,
         block::SOURCE,
         block::DIGEST,
+        block::GAINS,
     ];
     while let Some(Known { kind, payload, .. }) = next_known(&mut reader, &known)? {
         if kind != block::AUDIO {
@@ -133,7 +136,8 @@ fn walk_unit<'a>(
                 block::CURVES if motion && !curves => curves = true,
                 block::SOURCE => source = true,
                 block::DIGEST if !digest => digest = true,
-                _ => return Err(StreamError::Invalid("misplaced motion, curves or digest")),
+                block::GAINS if !gains => gains = true,
+                _ => return Err(StreamError::Invalid("misplaced block")),
             }
             other(kind, payload)?;
             continue;
@@ -149,7 +153,7 @@ fn walk_unit<'a>(
     if missing > 0 {
         return Err(StreamError::Invalid("element missing"));
     }
-    Ok(motion || source)
+    Ok(motion || source || gains)
 }
 
 /// Decodes the payload of the UNIT block that stands at this place, for the header

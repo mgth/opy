@@ -6,7 +6,10 @@
 //! stream, the tests from what the decoder found in it.
 
 use super::*;
-use opy_decoder::{Event, Gain, GainCode, Kind, Programme, Source, System, Values};
+use opy_decoder::{
+    Event, Gain, GainCode, GainEvent, GainScale, Gains, Kind, Programme, Source, System, Values,
+};
+use std::collections::BTreeSet;
 use std::fmt::Write;
 
 /// Everything that a decoder gives for a file.
@@ -24,6 +27,40 @@ pub struct Output<'a> {
     pub base: Vec<Vec<Values>>,
     /// The same with the curves, if the file has any.
     pub curves: Option<Vec<Vec<Values>>>,
+    /// Unit and number of the sequences that a presentation has, where they are stated.
+    pub gains: Vec<(u64, u64, Record)>,
+    /// The gain of each of them at every sample.
+    pub heard: Vec<(u64, Vec<f64>)>,
+}
+
+/// What GAINS says of a sequence in a unit.
+pub struct Record {
+    pub scale: GainScale,
+    pub code: i64,
+    pub ramping: Option<[u64; 3]>,
+    pub events: Vec<GainEvent>,
+}
+
+impl From<Gains<'_>> for Record {
+    fn from(gains: Gains) -> Self {
+        let Gains { scale, code, ramping, .. } = gains;
+        Record { scale, code, ramping, events: gains.events().collect() }
+    }
+}
+
+/// The gain sequences that the presentations have.
+pub fn sequences(programme: &Programme) -> BTreeSet<u64> {
+    let gains = programme.presentations.iter().flat_map(|p| &p.gains);
+    gains.map(|gains| gains.sequence).collect()
+}
+
+fn put_heard(out: &mut String, heard: &[(u64, Vec<f64>)], points: &[usize]) -> std::fmt::Result {
+    for (sequence, values) in heard {
+        for &t in points {
+            writeln!(out, "gain {sequence} {t} {:.5}", values[t])?;
+        }
+    }
+    Ok(())
 }
 
 pub fn hash(bytes: impl Iterator<Item = u8>) -> u64 {
@@ -106,7 +143,18 @@ impl Output<'_> {
                 }
             }
         }
-        Ok(())
+        for (unit, sequence, Record { scale, code, ramping, events }) in &self.gains {
+            let (measure, per) = match scale {
+                GainScale::Octaves(per) => ("octaves", per),
+                GainScale::Decibels(per) => ("decibels", per),
+                GainScale::Factors(per) => ("factor", per),
+            };
+            let ramping = list(ramping.iter().flatten());
+            write!(out, "gains {unit} {sequence} {measure} {per} {code}{ramping} :")?;
+            events.iter().try_for_each(|e| write!(out, " {} {} {}", e.time, e.ramp, e.code))?;
+            writeln!(out)?;
+        }
+        put_heard(out, &self.heard, points)
     }
 }
 
@@ -121,6 +169,8 @@ pub struct Recovered {
     /// PROGRAMME.
     pub base: Vec<Vec<Option<Values>>>,
     pub curves: Vec<Vec<Option<Values>>>,
+    /// The gain of each sequence that a presentation has.
+    pub heard: Vec<(u64, Vec<f64>)>,
 }
 
 /// The runs of samples that are marked.
@@ -169,14 +219,18 @@ impl Recovered {
                 }
             }
         }
-        Ok(())
+        put_heard(out, &self.heard, points)
     }
 }
 
 /// The samples written in full in a text made by [`Output::text`].
 pub fn points_of(text: &str) -> Vec<usize> {
-    let fields = text.lines().filter_map(|line| line.strip_prefix("base 0 "));
-    fields.filter_map(|fields| fields.split(' ').next()?.parse().ok()).collect()
+    // Where the motion is not known, only a gain is written.
+    let of = |line: &str| {
+        let (name, fields) = line.split_once(' ')?;
+        fields.split(' ').nth(1).filter(|_| ["base", "gain"].contains(&name))?.parse().ok()
+    };
+    text.lines().filter_map(of).collect::<BTreeSet<_>>().into_iter().collect()
 }
 
 fn put_programme(out: &mut String, programme: &Programme) -> std::fmt::Result {
@@ -210,6 +264,9 @@ fn put_programme(out: &mut String, programme: &Programme) -> std::fmt::Result {
         write!(out, "presentation {:?} {:?} {level} :{elements} :", p.name, p.language)?;
         p.measurements.iter().try_for_each(|m| write!(out, " {}={}", m.kind, m.value))?;
         writeln!(out)?;
+        for gains in &p.gains {
+            writeln!(out, "sequence {} {} {:?}", gains.sequence, gains.strength, gains.label)?;
+        }
     }
     for origin in &programme.sources {
         let (lossy, rounded) = (u8::from(origin.lossy), u8::from(origin.rounded));

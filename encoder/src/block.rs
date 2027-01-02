@@ -11,6 +11,7 @@ pub const MOTION: u64 = 4;
 pub const AUDIO: u64 = 5;
 pub const CURVES: u64 = 6;
 pub const SOURCE: u64 = 10;
+pub const GAINS: u64 = 16;
 pub const DIGEST: u64 = 14;
 
 /// First bytes of a file.

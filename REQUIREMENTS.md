@@ -420,14 +420,16 @@ Three lessons paid for in measurements:
   of SM-8. A transcode back to the source restores it bit for bit (FI-1).
   The format does not interpret it and keeps no name for the profile that
   produced it; a transcoder MAY also translate it into native sequences
-  (LD-2b), and then records that they are derived.
+  (LD-2b), and then records that they are derived. *Not done yet*: the
+  encoder writes only the native sequences of LD-2b. They have the numbers,
+  times and ramps of the source, but leave out a word that repeats the gain,
+  so the original bytes cannot be made again. GAINS holds nothing but what a
+  source states (BITSTREAM.md, 9a), so nothing else says that it is derived.
 - **LD-2b** Native data. A presentation carries zero or more gain
-  sequences, each for one declared playback target (for example late-night
-  listening, small loudspeakers, a noisy room). A sequence is a list of
-  breakpoints: a sample position, a gain in dB on a fixed step, and a ramp
-  to the next breakpoint. Nothing ties a breakpoint to a frame boundary.
-  Targets are declared by the stream with an identifier and a free-text
-  label; the format fixes no list of profiles.
+  sequences. A sequence is a list of breakpoints: a sample position, a gain
+  as the source states it, and a ramp to it. Nothing ties a breakpoint to a
+  frame boundary. A sequence is declared with a number, a strength (light or
+  strong, so that a player can choose) and a free-text label.
 - **LD-2c** Scope. A sequence applies either to the whole presentation or
   to one element group, identified as in RE-4. A target can therefore
   compress music and effects and leave the dialogue alone. The gain is
@@ -572,6 +574,7 @@ Three lessons paid for in measurements:
 | 2026-12-28 | The figures of the three levels stay provisional in version 1: no embedded device has been measured (B-1). Other figures come as a level 4, which does not raise the number of the format, or with a version 2 (PL-4; BITSTREAM.md, sections 2 and 10). |
 | 2026-12-28 | Publication without a review by a lawyer. Prediction between elements stays on by default in the encoder, and the notice of OP-5 stays in view with the way to turn it off. What waits for a legal review (OP-2a) stays out of the format. Decided by the maintainer. |
 | 2027-01-02 | The dialogue level that a source states is carried per presentation (LD-1a), under a kind of its own, so that a copied number never passes for a measurement. A measured dialogue loudness goes before it. The version stays 1: decoders of before ignore it. Decided by the maintainer. |
+| 2027-01-02 | The dynamic range control of a source is carried as the numbers that it states, each sequence with its own measure and step, and not in one fixed unit, which would round them: this closes O-12. Ramps are straight in the gain, as the engine applies them. A sequence says whether it is the light or the strong control (LD-2b). The block has the number 16: the 12 that was kept for it stands in a published vector as a block to be skipped, and stays one. The version stays 1: decoders of before skip the block. Decided by the maintainer. |
 
 ## 15. Open points
 
@@ -605,9 +608,6 @@ Three lessons paid for in measurements:
   it: for which layouts LD-1 states its figures (reference renderer on
   which declared layouts, binaural included or not), and whether a gain
   sequence of LD-2b may be limited to some output layouts.
-- **O-12** Step and range of the gains of LD-2b, and the ramp shape (linear
-  in dB or in amplitude), to be fixed so that every source gain word maps
-  to a native value without rounding.
 
 ## Licence
 

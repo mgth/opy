@@ -18,8 +18,9 @@ use serde_json::Value;
 use crate::block::{self, Budget, MAX_METADATA_BYTES};
 use crate::description::Description;
 use crate::encoder::{plan, Error, Plan, Settings};
+use crate::gains::{self, Measure, Sequence, Word};
 use crate::motion::{Event, Flat, Gain, State, Values};
-use crate::programme::{Grid, Kind, Label, Programme, SourceStream};
+use crate::programme::{GainUse, Grid, Kind, Label, Programme, SourceStream};
 use crate::scene::{Scene, SceneWriter};
 use crate::source::Source;
 
@@ -57,6 +58,8 @@ pub struct Payloads {
     pub dialogue_level: Option<i64>,
     /// The sample its offsets count from, and its bytes.
     pub payloads: Vec<(u64, Vec<u8>)>,
+    /// What the source states of its dynamic range control: light, then strong.
+    pub gains: [Option<Sequence>; 2],
 }
 
 impl Payloads {
@@ -108,7 +111,16 @@ impl Payloads {
         };
         drop(header);
         let mut payloads = Vec::new();
+        let mut gains = [None, None];
         while let Some((number, line)) = next()? {
+            if !line["gain"].is_null() {
+                budget.charge(2, size_of::<Word>()).map_err(|_| TOO_MUCH)?;
+                let (words, word) =
+                    gain(&line, &mut gains).ok_or_else(|| format!("line {number}: not a gain"))?;
+                words.try_reserve(1).map_err(|_| OUT_OF_MEMORY)?;
+                words.push(word);
+                continue;
+            }
             let missing = || format!("line {number}: no sample or payload");
             let sample = line["sample"].as_u64();
             let (sample, hex) = sample.zip(line["payload"].as_str()).ok_or_else(missing)?;
@@ -126,6 +138,7 @@ impl Payloads {
             sample_rate: sample_rate.ok_or("no sample rate in the header")?,
             dialogue_level,
             payloads,
+            gains,
         })
     }
 }
@@ -133,6 +146,34 @@ impl Payloads {
 const TOO_MUCH: &str = "the metadata of the file needs more memory than is accepted; \
                         split the file";
 const OUT_OF_MEMORY: &str = "out of memory for the metadata";
+
+/// The gain that a line states, and where it goes.
+fn gain<'s>(
+    line: &Value,
+    sequences: &'s mut [Option<Sequence>; 2],
+) -> Option<(&'s mut Vec<Word>, Word)> {
+    let sequence = match line["gain"].as_str()? {
+        "line" => &mut sequences[0],
+        "rf" => &mut sequences[1],
+        _ => return None,
+    };
+    let (measure, value) = match (&line["octaves"], &line["factor"]) {
+        (Value::Null, value) => (Measure::Factor, value),
+        (value, _) => (Measure::Octave, value),
+    };
+    let per = u32::try_from(value[1].as_u64()?).ok()?;
+    let sequence = sequence.get_or_insert(Sequence {
+        measure,
+        per,
+        words: vec![],
+    });
+    let word = Word {
+        at: line["sample"].as_u64()?,
+        ramp: u32::try_from(line["ramp"].as_u64()?).ok()?,
+        code: value[0].as_i64()?,
+    };
+    (sequence.measure == measure && sequence.per == per).then_some((&mut sequence.words, word))
+}
 
 /// A dialogue level in 1/100 LKFS, if it can be one: from -127 to 0.
 pub fn dialogue_level(level: f64) -> Option<i64> {
@@ -205,6 +246,8 @@ pub struct Described<'a> {
     pub unreadable: u64,
     /// The payloads of each source, and its first element.
     sources: Vec<(&'a Payloads, usize)>,
+    /// By the number that the programme gives them.
+    gains: Vec<&'a Sequence>,
     /// In the order they apply.
     updates: Vec<Update>,
     plan: Plan,
@@ -309,10 +352,30 @@ impl<'a> Described<'a> {
         }
         let levels: Vec<_> = inputs.iter().map(|i| i.payloads.dialogue_level).collect();
         programme.state_source_levels(&levels);
+        let mut gains = vec![];
+        let mut uses = vec![];
+        for (i, input) in inputs.iter().enumerate() {
+            let mut of_source = vec![];
+            for (strength, sequence) in (1..).zip(&input.payloads.gains) {
+                let Some(sequence) = sequence else { continue };
+                sequence.check().map_err(|e| named(i, inputs, e))?;
+                of_source.push(GainUse {
+                    sequence: Some(gains.len() as u64)
+                        .filter(|&n| n < gains::MOST)
+                        .ok_or("too many sources with gains")?,
+                    strength,
+                    label: String::new(),
+                });
+                gains.push(sequence);
+            }
+            uses.push(of_source);
+        }
+        programme.state_source_gains(&uses);
         Ok(Described {
             programme,
             unreadable: surveys.iter().map(|s| s.unreadable).sum(),
             sources,
+            gains,
             updates,
             plan,
             budget,
@@ -351,6 +414,14 @@ impl<'a> Described<'a> {
                 writer.data(i, TAG, *at, bytes).map_err(|e| e.to_string())?;
             }
         }
+        for word in self.gains.iter().flat_map(|sequence| &sequence.words) {
+            writer.leave_out(word.at);
+        }
+        let units = &self.plan.units;
+        gains::blocks(&self.gains, units, |unit, payload| {
+            writer.gains(unit, payload)
+        })
+        .map_err(|e| e.to_string())?;
         self.state(&mut writer, place)?;
         writer.finish().map_err(|e| e.to_string())
     }
@@ -867,6 +938,10 @@ mod tests {
 
     #[test]
     fn memory_of_the_payloads() {
+        let gain = "{\"sample\":0,\"gain\":\"line\",\"factor\":[1,1],\"ramp\":0}\n";
+        let text = header("c", "") + &gain.repeat(100);
+        let refused = Payloads::read(text.as_bytes(), &mut Budget::new(1000));
+        assert!(refused.unwrap_err().contains("more memory"));
         let line = "{\"sample\":0,\"payload\":\"00\"}\n";
         let text = format!(
             "{{\"format\":\"{FORMAT}\",\"version\":{VERSION},\

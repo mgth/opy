@@ -38,6 +38,7 @@ fn plays(elements: &[u8]) -> Presentation {
         elements: elements.into(),
         measurements: vec![],
         level: 0,
+        gains: vec![],
     }
 }
 

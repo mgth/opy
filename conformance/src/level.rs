@@ -141,7 +141,7 @@ pub fn accepted() -> Vec<Accepted> {
 
 fn plays(elements: impl IntoIterator<Item = u8>, level: u8) -> Presentation<'static> {
     let elements = elements.into_iter().collect();
-    Presentation { name: "", language: "", elements, measurements: vec![], level }
+    Presentation { name: "", language: "", elements, measurements: vec![], level, gains: vec![] }
 }
 
 /// The film with a HEAD of this level, at 48 kHz, within level 1 but for its elements.

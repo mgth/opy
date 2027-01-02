@@ -334,6 +334,7 @@ impl PresentationDescription {
             elements: element_list(&self.elements, count)?,
             measurements: vec![],
             level: 0,
+            gains: vec![],
         })
     }
 }

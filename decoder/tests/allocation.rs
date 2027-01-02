@@ -61,7 +61,8 @@ fn following_the_motion_does_not_allocate() {
 #[test]
 fn decoding_does_not_allocate() {
     let (elements, measurements) = (vec![0], vec![]);
-    let one = Presentation { name: "", language: "", elements, measurements, level: 0 };
+    let one =
+        Presentation { name: "", language: "", elements, measurements, level: 0, gains: vec![] };
     for (name, by_presentation) in playable().into_iter().flat_map(|n| [(n, false), (n, true)]) {
         let file = vector(name);
         let mut reader = Reader::open(&file).unwrap();

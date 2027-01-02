@@ -422,9 +422,11 @@ impl Receiver {
             BlockType::Unit => self.unit(header, block, start, date, later, events),
             BlockType::Source if self.unit_in_epoch => lost(Loss::Misplaced(read.code)),
             BlockType::Source | BlockType::Skipped => events.push(Event::Other(block)),
-            BlockType::Audio | BlockType::Motion | BlockType::Curves | BlockType::Digest => {
-                lost(Loss::Misplaced(read.code))
-            }
+            BlockType::Audio
+            | BlockType::Motion
+            | BlockType::Curves
+            | BlockType::Digest
+            | BlockType::Gains => lost(Loss::Misplaced(read.code)),
         }
     }
 

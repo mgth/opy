@@ -83,8 +83,8 @@ fn changed_vectors() {
         }
     }
     // It must not become a comparison of files that are all refused.
-    let file::Seen { files, loud, events, curves } = seen;
-    assert!(files > 300 && loud > 100 && events > 75 && curves > 30, "{seen:?}");
+    let file::Seen { files, loud, events, curves, gains } = seen;
+    assert!(files > 300 && loud > 100 && events > 75 && curves > 30 && gains > 30, "{seen:?}");
 }
 
 #[test]

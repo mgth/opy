@@ -565,7 +565,7 @@ impl<'a> DamagedUnit<'a> {
         };
         let mut seen = [false; MAX_ELEMENTS];
         let (mut damaged, mut sounds) = (0, 0);
-        let mut metadata = false;
+        let (mut metadata, mut gains) = (false, false);
         for item in unit.items() {
             let block = match item {
                 Item::Block(block) => block,
@@ -578,7 +578,7 @@ impl<'a> DamagedUnit<'a> {
             // a damaged one, since the length of all those before is known.
             let after_sounds = elements - sounds <= damaged;
             let after_motion = unit.motion.is_some() || elements - sounds < damaged;
-            metadata |= matches!(block.code, 4 | 6 | 10 | 14);
+            metadata |= matches!(block.code, 4 | 6 | 10 | 14 | 16);
             let possible = match block.code {
                 5 => {
                     let mut fields = Fields::new(block.payload);
@@ -593,6 +593,7 @@ impl<'a> DamagedUnit<'a> {
                 }
                 6 => after_sounds && after_motion && unit.curves.replace(block.payload).is_none(),
                 10 => after_sounds,
+                16 => after_sounds && !core::mem::replace(&mut gains, true),
                 14 => after_sounds && unit.digest.replace(block.payload).is_none(),
                 1..=3 => false,
                 code => code % 2 == 0,
@@ -669,6 +670,7 @@ impl<'a> DamagedUnit<'a> {
             motion: self.motion,
             curves: self.curves,
             digest: self.digest,
+            gains: None,
             needs_programme: false,
             level: self.level,
             counted: self.counted,

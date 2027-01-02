@@ -4,6 +4,7 @@
 //! From the payload of a unit to the frames of the host.
 
 use crate::choice::Choice;
+use crate::control::{Control, Strength};
 use crate::fault::{Elements, Fault};
 use crate::framing::{follows, longest_unit};
 use crate::logging::warning;
@@ -46,6 +47,7 @@ pub struct Player {
     level: LevelCheck,
     /// Where the level still counts from the units before, though the position is not known.
     level_goes_on: Option<u64>,
+    control: Control,
     out: Output,
 }
 
@@ -109,6 +111,9 @@ impl Player {
         let programme = programme.map(|payload| Programme::parse(payload, &head)).transpose()?;
         let channels = chosen_elements(&head, programme.as_ref(), choice);
         let mut out = Output::new(&head, programme.as_ref(), &channels, choice)?;
+        let control = Control::new(programme.as_ref().and_then(|programme| {
+            programme.presentations.get(choice.among(programme).unwrap_or(0))
+        }));
         // The last thing that may fail: it takes the memory of a unit.
         let decoder = Decoder::for_elements(&head, limits, &channels)?;
         let parts = channels.iter().zip(&out.labels).map(|(&element, &label)| Part {
@@ -138,6 +143,7 @@ impl Player {
             begins: true,
             level: LevelCheck::new(&head),
             level_goes_on: None,
+            control,
             head,
             out,
         })
@@ -174,6 +180,11 @@ impl Player {
     /// The length of the stream, or 0. It must not change that of the longest unit.
     pub fn set_total(&mut self, total: u64) {
         self.head.total = total;
+    }
+
+    /// Which dynamic range control the listener wants, from the next unit on.
+    pub fn control(&mut self, strength: Strength) {
+        self.control.strength = strength;
     }
 
     /// Where the next unit is expected.
@@ -214,6 +225,7 @@ impl Player {
         self.out.new_segment = false;
         self.begins = true;
         self.level_goes_on = None;
+        self.control.forget();
     }
 
     /// The same before a unit that comes after a hole: what the level allows still counts
@@ -233,6 +245,7 @@ impl Player {
         self.out.declare = true;
         self.out.new_segment |= new_segment;
         self.out.scene.start_again();
+        self.control.tell_again();
     }
 
     /// Where a unit stands.
@@ -263,8 +276,11 @@ impl Player {
                 true => Course::Begins,
                 false => Course::Unknown,
             };
+            self.control.hold(count as u32, &mut self.out.scene.control);
             self.out.scene.plan(course, count as u32, start)?;
+            let first = frames.len();
             self.out.give(start, None, self.channels.len(), frames);
+            self.control.apply(&mut frames[first..]);
             self.last_motion.known = false;
             self.position = Some(start + count);
         }
@@ -306,10 +322,13 @@ impl Player {
             // The host may have gone on with what is no longer true.
             self.out.scene.start_again();
         }
+        self.control.follow(&unit, &mut self.out.scene.control)?;
         self.out.scene.plan(Course::Stated(motion.as_ref()), unit.count as u32, unit.start)?;
         let decoded = self.decoder.decode(&unit)?;
         let samples = chosen_samples(&self.channels, |element| decoded.samples(element));
+        let first = frames.len();
         self.out.give(unit.start, Some(&samples), self.channels.len(), frames);
+        self.control.apply(&mut frames[first..]);
         self.last_motion.keep(unit.motion_payload(), unit.count);
         self.begins = false;
         self.position = Some(unit.start + unit.count as u64);
@@ -345,6 +364,8 @@ impl Player {
             return Ok(missing);
         }
 
+        // What it may state of the gains is not read.
+        self.control.hold(unit.count as u32, &mut self.out.scene.control);
         let scene = &mut self.out.scene;
         if motion_lost {
             let programme = self.programme.as_ref().ok_or(Error::MissingProgramme)?;
@@ -362,7 +383,9 @@ impl Player {
         let silent = self.channels.iter().copied().filter(|&element| decoded.is_lost(element));
         let silent: Elements = silent.collect();
         let samples = chosen_samples(&self.channels, |element| decoded.samples(element));
+        let first = frames.len();
         self.out.give(start, Some(&samples), self.channels.len(), frames);
+        self.control.apply(&mut frames[first..]);
         match motion_lost {
             true => self.last_motion.known = false,
             false => self.last_motion.keep(unit.motion_payload(), count),

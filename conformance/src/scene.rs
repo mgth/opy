@@ -5,9 +5,10 @@
 //! come from `Model`, which follows the whole programme in one pass, without
 //! units and without reading the stream.
 
-use crate::common::dump::Output;
+use crate::common::dump::{sequences, Output};
 use crate::common::writer::*;
 use crate::common::*;
+use crate::gains::{gains_block, records, Sequence};
 use crate::Accepted;
 use opy_decoder::{
     Codes, Curve, Element, Event, Gain, GainCode, Grid, Group, Kind, Measurement, Normalisation,
@@ -110,6 +111,15 @@ pub fn programme_payload(programme: &Programme, more: &[u8]) -> Vec<u8> {
             put_sv(&mut out, measurement.value);
         }
         put_uv(&mut out, presentation.level.into());
+        // Later fields come after all the known ones.
+        if !(more.is_empty() && presentation.gains.is_empty()) {
+            put_uv(&mut out, presentation.gains.len() as u64);
+        }
+        for gains in &presentation.gains {
+            let mut one = uvs(&[gains.sequence, gains.strength, 0]); // of the whole of it
+            put_str(&mut one, gains.label);
+            out.extend(sized(&[&one, more].concat()));
+        }
         out
     };
     put_list(programme.presentations.iter().map(presentation).collect(), true);
@@ -163,8 +173,10 @@ pub struct Film {
     pub curves: Vec<Curve>,
     /// Time from the start of the file, or `None` at file level; source, tag, bytes.
     pub sources: Vec<(Option<usize>, usize, &'static str, Vec<u8>)>,
+    /// In the order of their numbers.
+    pub gains: Vec<Sequence>,
     /// Bytes after the fields of every structure, 0 of them or some.
-    more: &'static [u8],
+    pub more: &'static [u8],
 }
 
 impl Film {
@@ -187,6 +199,7 @@ impl Film {
             events,
             curves,
             sources,
+            gains: vec![],
             more: &[],
         }
     }
@@ -372,13 +385,14 @@ impl Film {
     }
 
     /// The UNIT blocks, the first of which has this index and starts there.
-    fn unit_blocks(&self, index_before: usize, before: usize) -> Vec<Vec<u8>> {
+    pub fn unit_blocks(&self, index_before: usize, before: usize) -> Vec<Vec<u8>> {
         let elements = self.events.len();
         let mut models: Vec<Model> = (0..elements).map(|e| Model::new(self.grid(e))).collect();
         for (model, events) in models.iter_mut().zip(&self.events) {
             let before = events.iter().filter(|(t, _)| *t < self.origin);
             before.for_each(|(t, event)| model.event(*t, event));
         }
+        let gains = records(&self.gains, &self.units);
         let mut blocks = Vec::new();
         let mut start = 0;
         for (index, &count) in self.units.iter().enumerate() {
@@ -419,6 +433,11 @@ impl Film {
                 inside.push(block(6, &[&count, &curves.concat(), self.more].concat()));
             }
             inside.extend(sources);
+            // Anywhere after the sounds.
+            let at = if index % 2 == 0 { elements } else { inside.len() };
+            if let Some(block) = gains_block(&gains[index], self.more) {
+                inside.insert(at, block);
+            }
             let (index, first) = ((index_before + index) as u64, (before + start) as u64);
             blocks.push(unit(index, first, count as u64, 0, &inside));
             start += count;
@@ -436,6 +455,8 @@ impl Film {
         let changes = self.events.iter().flatten().flat_map(|(t, e)| [*t, *t + e.ramp as usize]);
         let units = (0..self.total()).filter(|&t| self.unit_of(t).1 == t).map(|t| t + self.origin);
         let middles = self.curves.iter().map(|c| (c.begin + c.duration / 3) as usize);
+        let words = self.gains.iter().flat_map(|gains| &gains.words);
+        let changes = changes.chain(words.flat_map(|(t, ramp, _)| [*t, *t + *ramp as usize]));
         let around = changes.chain(units).chain(middles).flat_map(|t| [t.saturating_sub(1), t]);
         let mut points: Vec<usize> = around
             .filter_map(|t| t.checked_sub(self.origin).filter(|&t| t < self.total()))
@@ -481,7 +502,16 @@ impl Film {
             let source = Source { source: *source, tag, delay, data: data.clone().leak() };
             (place.map(|(_, (unit, _))| unit as u64), source)
         });
+        let gains = records(&self.gains, &self.units).into_iter().enumerate();
+        let used = sequences(&self.programme);
+        let gains =
+            gains.flat_map(|(unit, of)| of.into_iter().map(move |r| (unit as u64, r.0, r.1)));
+        let heard = self.gains.iter().filter(|gains| used.contains(&gains.number));
         Output {
+            gains: gains.filter(|(_, number, _)| used.contains(number)).collect(),
+            heard: heard
+                .map(|gains| (gains.number, gains.heard(self.total(), self.total())))
+                .collect(),
             units: self.units.clone(),
             samples: match &self.sound {
                 Some((_, samples)) => samples.clone(),
@@ -955,6 +985,7 @@ fn programmes() -> Vec<Accepted> {
         events: vec![vec![]; programme.elements.len()],
         curves: vec![],
         sources: vec![],
+        gains: vec![],
         programme,
         more,
     };
@@ -1012,8 +1043,16 @@ fn programmes() -> Vec<Accepted> {
                 measured(0, 1),
             ],
             level: 2,
+            gains: vec![],
         },
-        Presentation { name: "", language: "", elements: vec![], measurements: vec![], level: 0 },
+        Presentation {
+            name: "",
+            language: "",
+            elements: vec![],
+            measurements: vec![],
+            level: 0,
+            gains: vec![],
+        },
     ];
     out.push(film(programme, &[0xEE]).vector(
         "programme-full",
@@ -1045,6 +1084,7 @@ fn programmes() -> Vec<Accepted> {
         elements,
         measurements,
         level: 0,
+        gains: vec![],
     };
     programme.presentations = vec![
         stated("stated", vec![0, 1], vec![measured(5, -2700)]),
@@ -1092,6 +1132,7 @@ fn programmes() -> Vec<Accepted> {
         elements: vec![],
         measurements: vec![Measurement { kind: 3, value: -5 }],
         level: 0,
+        gains: vec![],
     }];
     let film = film(programme, &[]);
     let mut vector = film.vector(

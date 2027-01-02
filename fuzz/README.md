@@ -26,7 +26,8 @@ type follows, the length of the unit is not believed, and the player may find ri
 blocks inside that one.
 
 What one side alone reads is not compared: the decoder of the encoder does not
-know curves, polar grids, poses, ambisonics, nor the bounds of the levels.
+know curves, polar grids, poses, ambisonics, nor the bounds of the levels. Nor does it
+read the gains of section 9a: only the order and the bounds of their events are checked.
 `scene` covers the first two, with valid streams. Not compared by either
 target: which curves are refused; the name of the tool; the source blocks before the
 first unit. The [vectors](../vectors/v1/RULES.md) check those. The decoders share

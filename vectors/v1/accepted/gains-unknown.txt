@@ -1,0 +1,41 @@
+# Gains of an unknown strength, and some for a part of the presentation only, which are ignored.
+unit 0 0 200
+unit 1 200 100
+samples 0 0 14d5bceae7b5b1a5
+samples 1 0 2c1b93daafb34265
+tool "opy-conformance"
+start 0
+frame_rate 0 0
+grid cartesian 31 31 15 31 1 32
+element "" grid 0 object
+presentation "" "" 0 : 0 :
+sequence 300 0 ""
+sequence 7 2 "x"
+base 0 hash 7e052dd8ed788b25
+base 0 0 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 0 49 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 0 50 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 0 199 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 0 200 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 0 249 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 0 250 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+base 0 299 0 0 0 0 1073741824 0 0 0 1 32 0 0 0 0 0 0 0 0
+gains 0 300 octaves 32 0 : 0 50 1
+gains 1 7 octaves 1000000 0 : 50 0 1
+gains 1 300 octaves 32 1 :
+gain 7 0 1.00000
+gain 7 49 1.00000
+gain 7 50 1.00000
+gain 7 199 1.00000
+gain 7 200 1.00000
+gain 7 249 1.00000
+gain 7 250 1.00000
+gain 7 299 1.00000
+gain 300 0 1.00044
+gain 300 49 1.02190
+gain 300 50 1.02190
+gain 300 199 1.02190
+gain 300 200 1.02190
+gain 300 249 1.02190
+gain 300 250 1.02190
+gain 300 299 1.02190

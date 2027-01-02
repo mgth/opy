@@ -43,6 +43,7 @@ mod damage;
 mod digest;
 mod error;
 mod filter;
+mod gains;
 mod head;
 mod level;
 mod memory;
@@ -60,13 +61,14 @@ pub use curves::{Curve, CurveIter, Curves, Path, Property};
 pub use damage::{DamagedUnit, Packet, Piece, Recovery};
 pub use digest::Digest;
 pub use error::{Error, Limit};
+pub use gains::{GainEvent, GainScale, Gains};
 pub use head::{
     after_signature, Elements, Head, Limits, Stage, UnitChecks, SIGNATURE, STEP_SIZE, VERSION,
 };
 pub use level::LevelCheck;
 pub use motion::{Codes, Event, Events, Gain, GainCode, Heading, Motion, Track, Values, ONE};
 pub use programme::{
-    Element, Grid, Group, Kind, Measurement, Normalisation, Presentation, Programme, Role,
+    Element, GainUse, Grid, Group, Kind, Measurement, Normalisation, Presentation, Programme, Role,
     SourceStream, System,
 };
 pub use reader::Reader;

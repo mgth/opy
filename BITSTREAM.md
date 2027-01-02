@@ -20,6 +20,7 @@ player may go on after damage, under the rules of section 11.
 | Motion and curves (sections 7 and 8) | read by the reference decoder; motion written by the [encoder](encoder/), curves only by test programs: the tests of the decoder and the generator of the test vectors |
 | Programme description, source data (sections 6 and 9) | read by the reference decoder; written by the encoder, with measurements for the presentations of fixed channels |
 | The dialogue level stated by the source (6.3, kind 5), decided on 2027-01-02 | written by the encoder; given by the reference decoder; handed over by the bridge; a test vector |
+| The dynamic range control of the source (6.3 and 9a), decided on 2027-01-02 | written by the encoder from the metadata of the source; read by the reference decoder; handed over by the bridge; `opy-add` refuses a file that has some; test vectors |
 | DIGEST (5.8), decided on 2026-12-25 | written by the encoder, compared by the reference decoder, kept by the program that joins versions; test vectors |
 | The `level` of a presentation (6.3, section 10), decided on 2026-12-25 | written by the encoder and by the program that joins versions; a decoder can go by it, as the reference decoder does if asked for a presentation; test vectors. The bridge goes by the level of HEAD alone |
 
@@ -133,7 +134,9 @@ the table that is reserved counts as unknown, wherever it stands. A wrong
 `check` makes the block invalid, whatever its type; a decoder that goes to a
 later unit need not verify the blocks it passes. Bytes left at the end of a
 payload, after the fields known to a decoder, are ignored: later editions
-of this text may add fields there, under the same number. UNIT, AUDIO and SOURCE
+of this text may add fields there, under the same number. Such bytes, and blocks of an
+unknown even type, are kept for these editions: an encoder MUST NOT write any that this text
+does not define, and a stream that has some is not a valid file of before in the sense above. UNIT, AUDIO and SOURCE
 are the exceptions: their blocks or data run to the end of the payload.
 
 | Type | Name | Found in | Section |
@@ -145,8 +148,9 @@ are the exceptions: their blocks or data run to the end of the payload.
 | 5 | AUDIO | UNIT | 5 |
 | 6 | CURVES | UNIT, at most once, after a MOTION | 8 |
 | 10 | SOURCE | file (between HEAD and the first UNIT) or UNIT | 9 |
-| 12 | GAINS | UNIT | reserved for LD-2b, waits for O-12; unknown in version 1, so skipped |
+| 12 | reserved | | was kept for gains; unknown, so skipped |
 | 14 | DIGEST | UNIT, at most once, after every AUDIO | 5.8 |
+| 16 | GAINS | UNIT, at most once, after every AUDIO | 9a |
 
 A container (TR-1) carries what comes before the first UNIT as codec
 configuration, and one UNIT per packet, with the blocks to be skipped that
@@ -213,7 +217,7 @@ also needs the PROGRAMME. Its checks depend on HEAD (section 2).
 | count | uv | samples in this unit, called K: 1 to U |
 | step_phase | uv | 0 to 159, called F, see 5.3 |
 | fields_check | u16 | `crc16 from crc16(H)` of the four fields above, as written |
-| blocks | | AUDIO, exactly once per element; then MOTION, CURVES, SOURCE, DIGEST in any number allowed by their sections, SOURCE and DIGEST anywhere among them. CURVES needs a MOTION before it |
+| blocks | | AUDIO, exactly once per element; then MOTION, CURVES, SOURCE, GAINS, DIGEST in any number allowed by their sections, SOURCE, GAINS and DIGEST anywhere among them. CURVES needs a MOTION before it |
 
 `start + count` is at most 2^40.
 
@@ -541,8 +545,8 @@ nothing about where a file comes from.
 
 ## 6. PROGRAMME
 
-Optional for decoding samples, needed to play them. A file that holds a MOTION
-or a SOURCE block MUST have one: the grids and the sources are there. The types
+Optional for decoding samples, needed to play them. A file that holds a MOTION,
+a SOURCE or a GAINS block MUST have one: the grids, the sources and the sequences are there. The types
 of the blocks are enough to see that, so a reader of whole files refuses such a
 file even if it only decodes samples. A decoder that is given units alone, by a
 container for example, cannot tell and decodes them. A reader that starts at a later
@@ -626,7 +630,11 @@ of measurements (`uv`), then each measurement as kind (`uv`) and value (`sv`, 1/
 (dBTP) (LD-1), 5 dialogue level stated by the source (LKFS, see below). Other kinds are ignored, 4
 included: the test vectors use it as an unknown one. Then its `level` (`uv`, 0 to 3; others invalid):
 the level that it claims for itself (section 10), 0 for none. A presentation that ends
-before this field claims none. The first presentation is the default
+before this field claims none. Then the number of its gain sequences (`uv`) and, for each, its
+length in bytes (`uv`) and its fields: number (`uv`), strength (`uv`: 0 unstated, 1 light, 2 strong;
+others are read as 0), scope (`uv`: 0 the whole presentation; an entry with another scope is ignored)
+and label (`str`, may be empty). Section 9a says what they are. A presentation that ends before this
+field has none. The first presentation is the default
 one. Without any, a player plays every element.
 
 An element index written twice in a group or in a presentation is invalid.
@@ -927,6 +935,59 @@ delays: it is that of the source, and an encoder MUST keep it, from one unit to 
 next and inside a unit. A tool that copies a unit keeps it too. The order between two
 sources says nothing.
 
+## 9a. GAINS
+
+The dynamic range control of the source (LD-2): how much louder or softer everything gets, over time,
+for a listener who wants less difference between loud and soft. Decoding never applies it. A player
+applies it only if the listener asks, to the presentation that it plays (6.3). Without that, the samples
+are the same as in a stream without GAINS.
+
+The block holds a number of records (`uv`, 0 to 16), in increasing order of their sequence. Each:
+
+| Field | Type | Meaning |
+|---|---|---|
+| sequence | uv | its number, as in 6.3 |
+| length | uv | bytes of what follows; those left after the known fields are ignored |
+| measure | uv | what the codes count: 1 octaves (gain = 2^v), 2 dB (gain = 10^(v/20)), 3 the gain itself (gain = v); others invalid |
+| per | uv | v = code / `per`; 1 to 1000000 |
+| code | sv | where the gain stands, or goes, at the start of the unit |
+| ramp | uv | samples of the whole ramp that is under way there; 0 if none |
+| elapsed, from | uv, uv | only if `ramp` is not 0: the samples of it that are over, below `ramp`, and the gain from which it started, in 1/2^24 |
+| events | uv | their number, then for each: |
+| delay | uv | samples from the event before, or from the start of the unit for the first one |
+| ramp | uv | samples that the gain takes to go to the new value; 0: it has it at once |
+| code | sv | the new value |
+
+Times are below K. Ramps last 2^28 samples at most, and a gain is from 0 to 256. Two events of a
+sequence in one unit are at least 32 samples apart.
+
+**Values are copied.** `measure` and `per` are chosen so that `code` is the number that the source
+states, without rounding: 1/64 octave, 1/4 dB, 1/512 or 1/4096 of the gain. An encoder MUST NOT write
+here a gain that it computed from the sound. A word that repeats the value of a gain at rest may be
+left out.
+
+**Ramps** are straight in the gain itself, not in dB. Let g be the gain of the sample before t, 1 before
+the first one. After an event at sample t, with a ramp of r samples, the gain of sample t + i is
+g + (new - g) x (i + 1) / r for i from 0 to r - 1, and the new value from then on. An event during a ramp
+ends it. In the state, `from` is that g to the nearest 1/2^24, halves up, and sample 0 of the unit is i =
+`elapsed`. A player that comes from the unit before may keep its own g. For an event on sample 0, g is
+what the state gives, after a cut or a join too.
+
+**What it applies to.** The same gain for every element of the presentation, LFE included, before
+rendering. It adds to the gains of section 7 and of the listener, and to those of loudness, kind 5 of 6.3
+included, which a source states apart.
+
+**Which one.** Strong if the listener wants strong, or light if the presentation has no strong one. Light
+if they want light; if there is only a strong one, none. Two sequences of one presentation MUST NOT have
+the same strength, unless it is 0; a player goes by the first.
+
+**Who has them.** Only a presentation that plays all the elements of one source and no other element, as
+for kind 5 (6.3): the gains were made for that mix. A stream with GAINS has a PROGRAMME.
+
+**What is missing.** In a good unit, a sequence without a record, or a unit without GAINS, has the gain 1
+throughout. So a source that states nothing costs nothing. In a damaged unit GAINS is not read: the gain goes on
+with the ramp under way, then holds, and the next good unit states it again.
+
 ## 10. Levels
 
 A decoder has to know before it starts whether it can play a stream to its end
@@ -1071,8 +1132,8 @@ unit one after the other.
   to U, `start + count` at most 2^40, `step_phase` at most 159), or another block whose check is right
   from 0xFFFF. So it is if the good blocks break the rules of
   section 4 in a way that the damaged ones do not explain: an element given twice, or that is M or more,
-  a second MOTION, CURVES or DIGEST, a MOTION after CURVES, a block of type 1 to 3 or of an unknown odd type, an AUDIO
-  after a MOTION, CURVES, SOURCE or DIGEST, or one of these four with fewer damaged blocks before it than
+  a second MOTION, CURVES, GAINS or DIGEST, a MOTION after CURVES, a block of type 1 to 3 or of an unknown odd type, an AUDIO
+  after a MOTION, CURVES, SOURCE, GAINS or DIGEST, or one of these five with fewer damaged blocks before it than
   blocks that must stand there and do not (the sounds of all elements and, before CURVES, the MOTION).
 - *Blocks of another unit* have a wrong check here (section 2): they are damaged blocks. The checks
   do not tell the order of the blocks inside one unit: if blocks trade places there, and other damage
@@ -1099,6 +1160,7 @@ unit one after the other.
 | the same, when the motion of the unit before was lost too, or when there is none, as after a seek | every element is silent, until a unit gives a state: a default position or gain, or an old one, may be very wrong |
 | curves | the base ramps, as in a simple player |
 | source data | none |
+| gains | for a listener who asked for them: the ramp under way continues, then holds (9a) |
 | digest | none: the samples are not compared |
 | the first fields (wrong `fields_check`, or fields that are not possible), or the whole unit | every element is silent, and its motion is lost: if the next unit loses its motion too, that one is silent as well |
 | HEAD or PROGRAMME | nothing plays. Repeating them is the work of the container. If no PROGRAMME is found, any damage before the first UNIT may have been one, except up to 8 bytes of 0x80 or more just before that UNIT, which make one type with its own, as long as no unit needs a PROGRAMME |
@@ -1140,8 +1202,8 @@ without loss. Nothing is dropped in the decoder, and nothing overlaps.
 
 **Both sides of a join must share** the sample rate, U, B, `tools`, the elements, their
 coding groups and the filters, in HEAD; the grids, elements, groups and
-presentations apart from their measurements, the dialogue level stated by the source (6.3, kind 5) and
-their levels, and the frame rate, in PROGRAMME. The rest of HEAD and PROGRAMME may differ: the
+presentations apart from their measurements, the dialogue level stated by the source (6.3, kind 5),
+their gain sequences and their levels, and the frame rate, in PROGRAMME. The rest of HEAD and PROGRAMME may differ: the
 next paragraphs say what the result states. An encoder chooses coding groups from the content:
 for versions made to be joined, it must be given the same ones. Streams that differ in what must be
 shared are not joined; a player
@@ -1162,6 +1224,10 @@ right in a unit that is copied; a unit that is coded again gets new ones.
 - *The dialogue level stated by the source* (6.3, kind 5) is no measurement, and is never made again. A
   cut keeps it. A join keeps it in a presentation if both sides state the same, and leaves it out if they
   differ or if only one states it.
+- *Gain sequences* (6.3, 9a) need nothing after a cut: each unit states where its gains stand. A unit that is
+  cut and coded again states them at its new start. A join keeps them only if each presentation has
+  the same ones on both sides, with the same numbers, strengths and labels. Otherwise it leaves them all
+  out, in PROGRAMME and in the units. A program may first number them alike.
 - *`start`* is the time of sample 0. A cut that removes the first n samples adds n to it. A join
   keeps that of the first side: the picture clock of the other side is lost, unless it goes on from
   there. A program that finds a jump says so.
@@ -1222,7 +1288,7 @@ to know that there is a join.
 - **B-2** step_size and block_size at 44.1, 88.2, 96, 176.4 and 192 kHz.
   Version 1 has only been measured at 48 kHz.
 - **B-3** 32-bit samples (CQ-2, a SHOULD).
-- **B-5** GAINS (LD-2b), once O-12 is settled.
+- **B-5** Gains for a part of a presentation (LD-2c): the scopes of 6.3 other than 0.
 - **B-8** The review of curves (OP-2a).
 - **B-9** The meaning of zones, content and scalars for production masters,
   of which the corpus holds none.

@@ -54,7 +54,7 @@ ORENDER=/path/to/orender LIBORENDER=/path/to/liborender.so \
   number from 0 to 9, may hide what follows up to the length that it states.
 - A right check decides before anything else: under it, what the format forbids
   stops the stream, whatever it looks like, and a unit larger than its level
-  allows is an error of its own. So are a MOTION or a SOURCE in a stream without a
+  allows is an error of its own. So are a MOTION, a SOURCE or a GAINS in a stream without a
   PROGRAMME, and a hole where more units are missing than the level has room for.
 - The length that the header states bounds the units of a file. After a header without
   `OPY1`, as in a container, it says nothing.
@@ -296,6 +296,11 @@ Some things differ from reading a whole file:
 - Groups with a role become channel tags, and the dialogue-gated loudness of
   the presentation the dialogue level. Without that measurement, it is the level stated by
   the source (kind 5).
+- If the host asks for less dynamic range (`standard/line` or `heavy/RF`), it is told the light
+  or the strong gains of the presentation (section 9a), and applies them. Without strong ones,
+  the light ones serve for both. Frames are cut where a gain starts, and last 256 samples at
+  most during a ramp. A host whose gain is another one, or unknown, gets the right one with a
+  frame of one sample.
 
 ## What `bridge_api` 0.6 cannot say
 

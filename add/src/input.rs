@@ -482,7 +482,7 @@ pub fn unit<'a>(packet: &'a Packet, start: &Start) -> Result<Unit<'a>, String> {
         let unit = parsed(packet, &start.head)?;
         let mut inner = unit.blocks();
         while let Some(block) = inner.next_block().map_err(text)? {
-            if block.kind == BlockType::Skipped {
+            if matches!(block.kind, BlockType::Gains | BlockType::Skipped) {
                 return Err(unknown(block.code));
             }
         }

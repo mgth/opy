@@ -236,6 +236,8 @@ pub struct Scene {
     // For the unit being played. They keep their memory.
     /// One bit per sample: a frame is to start there.
     cuts: Vec<u64>,
+    /// Samples of the unit where a frame must start for the dynamic range control.
+    pub control: Vec<u32>,
     /// First sample of each frame, then the end of the unit.
     bounds: Vec<u32>,
     /// By frame, then by channel.
@@ -258,6 +260,7 @@ impl Scene {
             sizes_before: vec![Growth::default(); channels],
             gains_told: vec![0; channels],
             cuts: vec![0; unit_size.div_ceil(64)],
+            control: Vec::new(),
             bounds: Vec::new(),
             gains: Vec::new(),
             said: Vec::new(),
@@ -323,6 +326,9 @@ impl Scene {
     /// Finds where the frames start.
     fn cut(&mut self, course: &Course, count: u32) {
         self.cuts.fill(0);
+        for &time in self.control.iter().filter(|&&time| time < count) {
+            self.cuts[time as usize / 64] |= 1 << (time % 64);
+        }
         for part in &self.parts {
             for event in course.events(part.element).into_iter().flatten() {
                 if event.codes.gain.is_some() || event.codes.active.is_some() {

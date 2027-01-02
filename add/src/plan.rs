@@ -474,6 +474,7 @@ fn rename<'a>(programme: &mut Programme<'a>, naming: &'a Naming) -> Result<(), S
             elements: (0..programme.elements.len()).map(|e| e as u8).collect(),
             measurements: vec![],
             level: 0,
+            gains: vec![],
         });
     }
     if naming.language.is_none() && naming.name.is_none() {

@@ -160,6 +160,18 @@ pub struct Presentation {
     /// The level that it claims for itself (section 10), or 0 for none. The encoder
     /// finds it, whatever is given here.
     pub level: u8,
+    /// The gains that it may be played with (section 9a).
+    pub gains: Vec<GainUse>,
+}
+
+/// A sequence of gains, for listeners who want less dynamic range.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GainUse {
+    /// Its number in the GAINS blocks.
+    pub sequence: u64,
+    /// 1 light, 2 strong, 0 not stated.
+    pub strength: u64,
+    pub label: String,
 }
 
 /// What some elements were made from (6.4).
@@ -284,6 +296,22 @@ impl Programme {
             if let Some(value) = values.find(|value| !signed.contains(value)) {
                 return Err(format!("presentation {i}: a measurement of {value}"));
             }
+            for (k, gains) in presentation.gains.iter().enumerate() {
+                let GainUse {
+                    sequence, strength, ..
+                } = *gains;
+                if sequence > MAX_UV || strength > 2 {
+                    return Err(format!(
+                        "presentation {i}: gain sequence {sequence} of strength {strength}"
+                    ));
+                }
+                let before = &presentation.gains[..k];
+                if strength > 0 && before.iter().any(|other| other.strength == strength) {
+                    return Err(format!(
+                        "presentation {i}: two gain sequences of strength {strength}"
+                    ));
+                }
+            }
         }
         for (i, source) in self.sources.iter().enumerate() {
             let missing = |&&e: &&u8| usize::from(e) >= elements;
@@ -319,6 +347,7 @@ impl Programme {
                     elements: everything,
                     measurements: vec![],
                     level: 0,
+                    gains: vec![],
                 });
             }
         }
@@ -333,6 +362,34 @@ impl Programme {
             }
         }
         any
+    }
+
+    /// Gives the presentations the gains of their source, by the rule of
+    /// [`Self::state_source_levels`]: `uses`, by source.
+    pub fn state_source_gains(&mut self, uses: &[Vec<GainUse>]) {
+        let members = |elements: &[u8]| -> HashSet<u8> { elements.iter().copied().collect() };
+        let of = |elements: &[u8]| {
+            let played = members(elements);
+            (self.sources.iter().zip(uses))
+                .find(|(source, _)| members(&source.elements) == played)
+                .map_or(vec![], |(_, uses)| uses.clone())
+        };
+        if self.presentations.is_empty() {
+            let everything: Vec<u8> = (0..=u8::MAX).take(self.elements.len()).collect();
+            if !of(&everything).is_empty() {
+                self.presentations.push(Presentation {
+                    name: String::new(),
+                    language: String::new(),
+                    elements: everything,
+                    measurements: vec![],
+                    level: 0,
+                    gains: vec![],
+                });
+            }
+        }
+        for presentation in &mut self.presentations {
+            presentation.gains = of(&presentation.elements);
+        }
     }
 
     /// Whether a presentation of these elements can be measured (6.3): there are
@@ -404,6 +461,10 @@ impl Programme {
                 2 * presentation.measurements.len(),
                 size_of::<Measurement>(),
             )?;
+            for gains in &presentation.gains {
+                charge_item::<Option<GainUse>>(budget)?;
+                budget.charge(1, gains.label.len())?;
+            }
         }
         for source in &self.sources {
             charge_item::<SourceStream>(budget)?;
@@ -476,6 +537,17 @@ impl Programme {
             }
             // One byte for every level: it can be written again once it is known.
             put_uv(&mut field, presentation.level.into());
+            if !presentation.gains.is_empty() {
+                put_uv(&mut field, presentation.gains.len() as u64);
+            }
+            for gains in &presentation.gains {
+                let mut one = vec![];
+                put_uv(&mut one, gains.sequence);
+                put_uv(&mut one, gains.strength);
+                put_uv(&mut one, 0); // of the whole presentation
+                put_str(&mut one, &gains.label);
+                put_sized(&mut field, &one);
+            }
             put_sized(&mut out, &field);
         }
         put_uv(&mut out, self.sources.len() as u64);
@@ -569,6 +641,23 @@ impl Programme {
                 level: match field.rest() {
                     [] => 0,
                     _ => field.uv_within(0, HIGHEST_LEVEL)? as u8,
+                },
+                gains: match field.rest() {
+                    [] => vec![],
+                    _ => items(field, budget, |field, budget| {
+                        let (sequence, strength) = (field.uv()?, field.uv()?);
+                        let scope = field.uv()?;
+                        let label = text(field, budget)?;
+                        // One for a part of the presentation is ignored.
+                        Ok((scope == 0).then_some(GainUse {
+                            sequence,
+                            strength: if strength > 2 { 0 } else { strength },
+                            label,
+                        }))
+                    })?
+                    .into_iter()
+                    .flatten()
+                    .collect(),
                 },
             })
         })?;
@@ -926,6 +1015,13 @@ mod tests {
                 elements,
                 measurements,
                 level: 2,
+                gains: [(3, 1), (4, 2), (MAX_UV, 0), (0, 0)]
+                    .map(|(sequence, strength)| GainUse {
+                        sequence,
+                        strength,
+                        label: "nuit".into(),
+                    })
+                    .into(),
             });
         }
         full
@@ -950,7 +1046,7 @@ mod tests {
     #[test]
     fn what_the_format_cannot_state() {
         assert_eq!(full().check(), Ok(()));
-        let changes: [fn(&mut Programme); 14] = [
+        let changes: [fn(&mut Programme); 17] = [
             |p| p.elements.clear(),
             |p| p.grid.gain = 0,
             |p| p.start = 1 << 62,
@@ -966,6 +1062,9 @@ mod tests {
             |p| p.presentations[0].elements = vec![0, 1],
             |p| p.presentations[0].elements.clear(),
             |p| p.elements[0].kind = Kind::Channel(Label::UNKNOWN),
+            |p| p.presentations[0].gains[2].sequence = MAX_UV + 1,
+            |p| p.presentations[0].gains[2].strength = 3,
+            |p| p.presentations[0].gains[2].strength = 1,
         ];
         for (i, change) in changes.iter().enumerate() {
             let mut changed = full();
@@ -1064,6 +1163,7 @@ mod tests {
                     elements: all,
                     measurements: vec![],
                     level: 0,
+                    gains: vec![],
                 };
                 count
             ];

@@ -321,9 +321,9 @@ fn structure() -> Vec<Accepted> {
     };
     add(
         "skipped-blocks",
-        &["2.skip-even", "2.gains"],
+        &["2.skip-even", "2.reserved"],
         "Blocks of unknown even types everywhere after HEAD, in the file and in the units, \
-         and a GAINS block, which version 1 skips.",
+         and a block of the reserved type 12.",
         write(&parts.head, &unknown, &with_gains, &[]),
     );
     add(

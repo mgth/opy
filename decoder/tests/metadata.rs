@@ -600,7 +600,7 @@ fn full_programme() -> Vec<u8> {
     put_sv(&mut presentation, 5);
     presentation.push(3);
     put_sv(&mut presentation, -100);
-    presentation.push(3); // level
+    presentation.extend([3, 0]); // level, no gain sequence
     out.extend(longer(presentation));
 
     out.push(2);
@@ -685,7 +685,7 @@ fn the_level_of_a_presentation() {
         Ok(programme.presentations.iter().map(|p| p.level).collect::<Vec<_>>())
     };
     assert_eq!(levels([&[], &[1]]), Ok(vec![0, 1]));
-    assert_eq!(levels([&[2, 9], &[3]]), Ok(vec![2, 3]));
+    assert_eq!(levels([&[2, 0, 9], &[3]]), Ok(vec![2, 3]));
     assert_eq!(levels([&[0], &[]]), Ok(vec![0, 0]));
     assert_eq!(levels([&[], &[4]]), Err(Error::InvalidMetadata("PROGRAMME")));
     assert_eq!(levels([&[0x80], &[]]), Err(Error::Truncated));

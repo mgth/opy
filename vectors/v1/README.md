@@ -26,7 +26,8 @@ when it starts at any unit (TR-2), and for each element decoded alone (INT-4).
 A decoder that goes by the level that a
 presentation claims must give the same for the elements that it needs. Most of these streams claim no level, so a decoder has to be asked to try them
 (section 10); `header-highest` is at the largest values of HEAD, beyond every level, and a
-decoder with lower limits refuses it. The damaged streams that claim one have `level` in their
+decoder with lower limits refuses it. Those with bytes after the known fields, or blocks of an unknown
+even type, stand for streams of a later edition: an encoder writes none (section 2). The damaged streams that claim one have `level` in their
 names.
 A decoder that only gives samples checks the `samples` lines, a simple player
 the `base` lines, one that follows curves the `curves` lines.
@@ -48,12 +49,15 @@ pose of a channel without one, leaves nothing. Times are in samples.
 | `element` | name, `grid`, index of the grid, then `object`; or `channel`, label, pose; or `ambisonic`, order, component, `Sn3d` or `N3d` |
 | `group` | name, language, role (`Unstated`, `Dialogue`, `MusicAndEffects`, `AudioDescription` or `Commentary`), lowest and highest gain, `:`, elements |
 | `presentation` | name, language, `level`, `:`, elements, `:`, measurements as kind`=`value |
+| `sequence` | one of the gain sequences of the presentation above: number, strength (0 to 2), label |
 | `origin` | a source of 6.4: format, bits 0 and 1 of its `flags`, `:`, the element of each channel |
 | `source` | unit, or `-` at file level; index of its source; delay; tag; bytes in hexadecimal, after a space even if there are none |
 | `event` | unit, element, time in the unit, ramp, then the name of each property given, as in 7.1, and its codes; a gain is `silence` or the code of its dB value |
 | `base` | element, `hash`, hash of its values at every sample of the file |
 | `base` | element, sample of the file, the 18 values below |
 | `curves` | the same as `base`, with the curves of section 8. Only for streams that have some |
+| `gains` | unit, number of a sequence that a presentation has, `octaves`, `decibels` or `factor`, `per`, `code`; then `ramp`, `elapsed` and `from` if a ramp is under way; `:`, and for each event its time in the unit, ramp and code (section 9a) |
+| `gain` | number of the sequence, sample of the file, the gain there, to five decimals |
 
 The 18 values are the position (3), the gain (level, then fade) and the size
 (3), in the fixed point of 7.3; then `active`, `importance`, `snap`, `zones`,
@@ -61,6 +65,10 @@ The 18 values are the position (3), the gain (level, then fade) and the size
 codes. They are integers, to be compared exactly. The hash covers them all,
 sample after sample, each as 64 bits signed. The lines with a sample are those
 where something starts or ends, to find where two decoders part.
+
+A gain of section 9a is no integer: a player passes if it is within 0.00002 of that of its
+`gain` line, or within one part in a million if that is more. It is given apart, and is not in the samples. A decoder that does
+not offer these gains leaves out the lines `sequence`, `gains` and `gain`.
 
 Hashes are FNV-1a, 64 bits, over little-endian integers.
 
@@ -71,7 +79,7 @@ Hashes are FNV-1a, 64 bits, over little-endian integers.
 | Field | Meaning |
 |---|---|
 | name | of the file |
-| reads | what a decoder must read to meet the defect: `samples`, the block `programme`, `motion`, `curves`, `source` or `digest`, or a `presentation`, see below |
+| reads | what a decoder must read to meet the defect: `samples`, the block `programme`, `motion`, `curves`, `source`, `gains` or `digest`, or a `presentation`, see below |
 | units | valid units before the defect: a decoder gives these |
 | rule | the one that is broken, as in `RULES.md` |
 | error | that of the reference decoder, as information |
@@ -94,7 +102,7 @@ purpose: the elements of a coding group belong to the same presentations. Only w
 a presentation need elements that it does not play. A decoder does not check that rule.
 
 A decoder that is given units alone, by a container for example, cannot see that
-PROGRAMME is missing (section 6): it decodes the three streams named
+PROGRAMME is missing (section 6): it decodes the four streams named
 `…-without-programme`.
 
 In the streams whose error is `InvalidAudio(1)`, the defect is in the audio of
@@ -115,6 +123,7 @@ it gives what the text says:
 | `unknown` | the same two samples: there a unit is lost whole, or its motion is not known, and every element is silent. Only in streams with a PROGRAMME |
 | `samples` | element, hash of all its samples, those lost being 0. Where only the motion is not known, they are those that were decoded, though a player does not let them be heard |
 | `base`, `curves` | as above, without the samples of the `unknown` lines. Both are there in every stream with a PROGRAMME, the same if it has no curves |
+| `gain` | as above, for a listener who asked for these gains: through a damaged unit, the ramp under way goes on, then holds |
 
 Of the refused streams, this player goes on after the damage of nine, where a block of
 the file other than HEAD is damaged, or something is missing: `cut-check`, `damaged-unit`,

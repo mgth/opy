@@ -40,6 +40,7 @@ pub struct Seen {
     pub loud: usize,
     pub events: usize,
     pub curves: usize,
+    pub gains: usize,
 }
 
 /// `data` as it is, then with right lengths and checks if it had others.
@@ -264,6 +265,14 @@ fn metadata(file: &[u8], seen: &mut Seen) {
                 curved(unit, programme, &motion, &curves);
                 seen.curves += curves.iter().count();
             }
+            let uses = programme.presentations.iter().flat_map(|one| &one.gains);
+            for used in uses.take(16) {
+                let Ok(Some(gains)) = unit.gains(used.sequence) else { continue };
+                let times: Vec<_> = gains.events().map(|event| event.time).collect();
+                assert!(times.is_sorted_by(|a, b| a + 32 <= *b));
+                assert!(times.iter().all(|&time| time < unit.count));
+                seen.gains += 1;
+            }
         }
         if !is_simple(programme) {
             return;
@@ -311,6 +320,8 @@ fn described(ours: &Programme, theirs: &programme::Programme) {
     for (ours, theirs) in ours.presentations.iter().zip(&theirs.presentations) {
         assert_eq!((ours.name, ours.language), (&theirs.name[..], &theirs.language[..]));
         assert_eq!((&ours.elements, ours.level), (&theirs.elements, theirs.level));
+        let gains = ours.gains.iter().map(|g| (g.sequence, g.strength, g.label));
+        assert!(gains.eq(theirs.gains.iter().map(|g| (g.sequence, g.strength, &g.label[..]))));
         let ours = ours.measurements.iter().map(|m| (m.kind, m.value));
         assert!(ours.eq(theirs.measurements.iter().map(|m| (m.kind as u64, m.value))));
     }

@@ -230,7 +230,7 @@ fn metadata_come_back_whole() {
     let input = path.to_str().unwrap();
     assert!(extracted(&folder, input).unwrap() == file);
     let info = String::from_utf8(opy(&["info", input]).stdout).unwrap();
-    assert!(info.contains("5 MOTION, 2 CURVES, 10 SOURCE, 0 DIGEST, 0 unknown"), "{info}");
+    assert!(info.contains("5 MOTION, 2 CURVES, 10 SOURCE, 0 DIGEST, 0 GAINS, 0 unknown"), "{info}");
     std::fs::remove_dir_all(folder).unwrap();
 }
 
@@ -763,6 +763,8 @@ fn extract_checks_the_metadata() {
         (std::slice::from_ref(&programme), &[block(4, &[0]), source()], "SOURCE"),
         (none, &[source()], "without a programme"),
         (none, &[motion], "without a programme"),
+        (none, &[block(16, &[0])], "without a programme"),
+        (std::slice::from_ref(&programme), &[block(16, &[17])], "GAINS"),
     ] {
         let blocks = |more: &[Vec<u8>]| [&[audio(0, &[])], more].concat();
         let units = [unit(0, 0, 600, 0, &blocks(&[])), unit(1, 600, 600, 0, &blocks(last))];
